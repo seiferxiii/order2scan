@@ -1,190 +1,143 @@
-import { ArrowRightIcon, DatabaseIcon, ShieldCheckIcon, SparklesIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  ChefHatIcon,
+  LayoutDashboardIcon,
+  QrCodeIcon,
+  ReceiptTextIcon,
+  StoreIcon,
+  UtensilsIcon,
+} from "lucide-react";
 import { Link } from "next-view-transitions";
 
 import { Badge } from "@repo/ui/components/ui/badge";
 import { Button } from "@repo/ui/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@repo/ui/components/ui/card";
 
-const features = [
+const lifecycle = [
   {
-    title: "Authentication flows",
-    description:
-      "Start with sign up, sign in, and password recovery screens that already fit the rest of the app.",
-    icon: ShieldCheckIcon,
+    title: "Set up merchant",
+    detail: "Create the restaurant workspace, first store, subscription defaults, and staff owner.",
+    icon: StoreIcon,
   },
   {
-    title: "Shared UI foundation",
-    description:
-      "Build faster with reusable shadcn-based components, consistent spacing, and a clean design system.",
-    icon: SparklesIcon,
+    title: "Publish QR tables",
+    detail: "Create tables, print QR codes, and let guests open the correct table menu.",
+    icon: QrCodeIcon,
   },
   {
-    title: "Convex-ready stack",
-    description:
-      "Ship product features on top of a setup that is already wired for modern app workflows.",
-    icon: DatabaseIcon,
+    title: "Run service",
+    detail: "Kitchen, cashier, customer status, and dashboard screens update in realtime.",
+    icon: ChefHatIcon,
   },
+] as const;
+
+const staffLinks = [
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboardIcon },
+  { label: "Kitchen", href: "/kitchen", icon: ChefHatIcon },
+  { label: "Cashier", href: "/cashier", icon: ReceiptTextIcon },
+  { label: "Tables", href: "/tables", icon: QrCodeIcon },
 ] as const;
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto flex min-h-screen max-w-7xl flex-col px-6">
-        <header className="flex items-center justify-between py-6">
-          <Link href="/" className="text-base font-semibold tracking-tight">
-            Acme Inc.
+      <header className="border-b">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
+          <Link href="/" className="flex items-center gap-2 font-semibold tracking-normal">
+            <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              <UtensilsIcon className="size-4" />
+            </span>
+            Scan2Order
           </Link>
-
-          <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-            <a href="#features" className="transition-colors hover:text-foreground">
-              Features
-            </a>
-            <a href="#cta" className="transition-colors hover:text-foreground">
-              Get started
-            </a>
+          <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex">
+            <Link href="/order" className="hover:text-foreground">
+              Customer QR
+            </Link>
+            <Link href="/kitchen" className="hover:text-foreground">
+              Kitchen
+            </Link>
+            <Link href="/cashier" className="hover:text-foreground">
+              Cashier
+            </Link>
           </nav>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href="/sign-in">Staff sign in</Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/sign-up">Create merchant</Link>
+            </Button>
+          </div>
+        </div>
+      </header>
 
-          <Button asChild variant="outline">
-            <Link href="/sign-in">Sign in</Link>
-          </Button>
-        </header>
+      <section className="mx-auto grid max-w-7xl gap-10 px-4 py-10 md:px-6 lg:grid-cols-[1fr_26rem] lg:py-16">
+        <div className="flex flex-col justify-center">
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="secondary">Philippine restaurant QR ordering</Badge>
+            <Badge variant="outline">Pay at cashier MVP</Badge>
+          </div>
+          <h1 className="mt-5 max-w-4xl text-4xl font-semibold tracking-normal md:text-6xl">
+            From QR scan to kitchen ticket to paid table.
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground md:text-lg">
+            Scan2Order keeps the merchant setup, staff operations, and anonymous customer ordering
+            lifecycle in one focused restaurant workflow.
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Button asChild size="lg">
+              <Link href="/sign-up">
+                Create merchant workspace
+                <ArrowRightIcon className="size-4" />
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/dashboard">Open operations</Link>
+            </Button>
+          </div>
+        </div>
 
-        <section className="flex flex-1 items-center py-16 md:py-24">
-          <div className="grid w-full gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-            <div className="max-w-3xl space-y-8">
-              <div className="space-y-4">
-                <Badge variant="secondary">Turbo · Next.js · Convex</Badge>
-                <div className="space-y-4">
-                  <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-balance md:text-5xl lg:text-6xl">
-                    Launch a polished product foundation without starting from zero.
-                  </h1>
-                  <p className="max-w-2xl text-base leading-7 text-muted-foreground md:text-lg">
-                    A simple starter with clean UI, authentication flows, and room to grow into your
-                    next app.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Button asChild size="lg" className="min-w-40">
-                  <Link href="/sign-up">
-                    Get started
-                    <ArrowRightIcon className="size-4" />
+        <aside className="rounded-lg border bg-muted/25 p-4">
+          <h2 className="text-base font-semibold tracking-normal">Staff workbench</h2>
+          <div className="mt-4 grid gap-2">
+            {staffLinks.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Button key={item.href} asChild variant="outline" className="justify-start">
+                  <Link href={item.href}>
+                    <Icon className="size-4" />
+                    {item.label}
                   </Link>
                 </Button>
-                <Button asChild variant="outline" size="lg" className="min-w-40">
-                  <Link href="/dashboard">Open dashboard</Link>
-                </Button>
-              </div>
-            </div>
-
-            <Card className="border-border/60 bg-muted/40 py-0">
-              <CardHeader className="border-b py-6">
-                <CardTitle className="text-lg">What you get out of the box</CardTitle>
-                <CardDescription>
-                  A small but practical starting point for building internal tools, SaaS products,
-                  or experiments.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-4 py-6">
-                {features.map((feature) => {
-                  const Icon = feature.icon;
-
-                  return (
-                    <div
-                      key={feature.title}
-                      className="flex gap-4 rounded-lg border bg-background p-4 shadow-xs"
-                    >
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                        <Icon className="size-5" />
-                      </div>
-                      <div className="space-y-1">
-                        <h2 className="font-medium">{feature.title}</h2>
-                        <p className="text-sm leading-6 text-muted-foreground">
-                          {feature.description}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </CardContent>
-            </Card>
-          </div>
-        </section>
-
-        <section id="features" className="py-16 md:py-24">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-medium text-primary">Simple by default</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance md:text-4xl">
-              Enough structure to move fast, without getting in your way.
-            </h2>
-            <p className="mt-4 text-muted-foreground md:text-lg">
-              Keep the homepage lightweight, point people toward the product, and reuse the same
-              design language across the app.
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-
-              return (
-                <Card key={feature.title} className="h-full bg-card/80">
-                  <CardHeader>
-                    <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <Icon className="size-5" />
-                    </div>
-                    <CardTitle>{feature.title}</CardTitle>
-                    <CardDescription>{feature.description}</CardDescription>
-                  </CardHeader>
-                </Card>
               );
             })}
           </div>
-        </section>
-
-        <section id="cta" className="py-16 md:py-24">
-          <Card className="border-border/60 bg-muted/50 py-10 text-center">
-            <CardHeader className="mx-auto w-full max-w-2xl px-6">
-              <CardTitle className="text-3xl font-semibold tracking-tight md:text-4xl">
-                Ready to turn the template into your product?
-              </CardTitle>
-              <CardDescription className="text-base leading-7">
-                Start with the included flows, shape the UI to your brand, and ship the first
-                version faster.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col justify-center gap-3 px-6 sm:flex-row">
-              <Button asChild size="lg">
-                <Link href="/sign-up">Create an account</Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link href="/sign-in">I already have an account</Link>
-              </Button>
-            </CardContent>
-          </Card>
-        </section>
-
-        <footer className="border-t py-6 text-sm text-muted-foreground">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2026 Acme Inc. Built with the shared UI kit.</p>
-            <div className="flex items-center gap-4">
-              <a href="#features" className="transition-colors hover:text-foreground">
-                Features
-              </a>
-              <Link href="/sign-up" className="transition-colors hover:text-foreground">
-                Sign up
-              </Link>
-            </div>
+          <div className="mt-4 rounded-md border bg-background p-3">
+            <p className="text-sm font-medium">Customer entry</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              Guests enter through table QR codes using `/order?storeSlug=...&tableToken=...`.
+            </p>
           </div>
-        </footer>
-      </div>
+        </aside>
+      </section>
+
+      <section className="border-t bg-muted/20">
+        <div className="mx-auto grid max-w-7xl gap-4 px-4 py-8 md:grid-cols-3 md:px-6">
+          {lifecycle.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="rounded-lg border bg-background p-4">
+                <div className="flex items-center gap-2">
+                  <span className="flex size-9 items-center justify-center rounded-md bg-muted">
+                    <Icon className="size-4" />
+                  </span>
+                  <h2 className="font-semibold tracking-normal">{item.title}</h2>
+                </div>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">{item.detail}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
     </main>
   );
 }

@@ -345,16 +345,22 @@ function SetupPrompts({
       complete: setupState.hasStores,
       title: "Create your first store",
       description: "Add branch details, operating hours, and contact information.",
+      href: "/stores",
+      action: "Open stores",
     },
     {
       complete: setupState.hasTables,
       title: "Add dining tables",
       description: "Generate secure QR links for customer table sessions.",
+      href: "/tables",
+      action: "Manage tables",
     },
     {
       complete: setupState.hasOrders,
       title: "Submit a test order",
       description: "Walk through customer ordering, kitchen prep, and cashier settlement.",
+      href: "/tables",
+      action: "Get QR link",
     },
   ];
 
@@ -386,6 +392,11 @@ function SetupPrompts({
             <div className="min-w-0">
               <h2 className="text-sm font-medium">{prompt.title}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{prompt.description}</p>
+              {!prompt.complete && (
+                <Button asChild variant="link" className="mt-2 h-auto p-0 text-sm">
+                  <Link href={prompt.href}>{prompt.action}</Link>
+                </Button>
+              )}
             </div>
           </div>
         </div>

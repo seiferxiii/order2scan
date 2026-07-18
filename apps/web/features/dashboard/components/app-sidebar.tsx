@@ -4,14 +4,10 @@ import {
   BarChart3Icon,
   ChefHatIcon,
   LayoutDashboardIcon,
-  LifeBuoyIcon,
   ShieldCheckIcon,
   ReceiptTextIcon,
-  SendIcon,
-  Settings2Icon,
   StoreIcon,
   TablePropertiesIcon,
-  TerminalIcon,
   UtensilsIcon,
 } from "lucide-react";
 import { Link } from "next-view-transitions";
@@ -19,7 +15,6 @@ import * as React from "react";
 
 import { NavMain } from "@/features/dashboard/components/nav-main";
 import { NavProjects } from "@/features/dashboard/components/nav-projects";
-import { NavSecondary } from "@/features/dashboard/components/nav-secondary";
 import { NavUser } from "@/features/dashboard/components/nav-user";
 import {
   Sidebar,
@@ -32,11 +27,6 @@ import {
 } from "@repo/ui/components/ui/sidebar";
 
 const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
   navMain: [
     {
       title: "Dashboard",
@@ -98,33 +88,21 @@ const data = {
       icon: <ShieldCheckIcon />,
     },
   ],
-  navSecondary: [
-    {
-      title: "Support",
-      url: "#",
-      icon: <LifeBuoyIcon />,
-    },
-    {
-      title: "Feedback",
-      url: "#",
-      icon: <SendIcon />,
-    },
-  ],
   projects: [
     {
-      name: "Customer ordering",
+      name: "Guest QR order",
       url: "/order",
       icon: <UtensilsIcon />,
     },
     {
-      name: "Table QR",
+      name: "Print table QR",
       url: "/tables",
       icon: <TablePropertiesIcon />,
     },
     {
-      name: "Settings",
-      url: "#",
-      icon: <Settings2Icon />,
+      name: "Settle table",
+      url: "/cashier",
+      icon: <ReceiptTextIcon />,
     },
   ],
 };
@@ -138,7 +116,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenuButton size="lg" asChild>
               <Link href="/dashboard">
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  <TerminalIcon className="size-4" />
+                  <UtensilsIcon className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">Scan2Order</span>
@@ -152,10 +130,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavMain items={data.navMain} />
         <NavProjects projects={data.projects} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser />
       </SidebarFooter>
     </Sidebar>
   );

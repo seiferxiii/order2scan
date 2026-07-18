@@ -3,7 +3,6 @@
 import { useMutation, useQuery } from "convex/react";
 import {
   CheckCircle2Icon,
-  ChevronLeftIcon,
   Clock3Icon,
   MinusIcon,
   PlusIcon,
@@ -176,7 +175,7 @@ export function CustomerOrderingPage() {
       <PublicState
         icon={<Clock3Icon className="size-5" />}
         title="Opening your table"
-        detail="Preparing the menu and table session."
+        detail="Preparing your menu and table session."
       />
     );
   }
@@ -186,7 +185,7 @@ export function CustomerOrderingPage() {
       <PublicState
         icon={<UtensilsIcon className="size-5" />}
         title="This QR code is not available"
-        detail={startError ?? "Ask the cashier for help with this table QR."}
+        detail={startError ?? "Ask the cashier to scan or reprint this table QR code."}
       />
     );
   }
@@ -196,7 +195,7 @@ export function CustomerOrderingPage() {
       <PublicState
         icon={<UtensilsIcon className="size-5" />}
         title="This QR code is not available"
-        detail="Ask the cashier for help with this table QR."
+        detail="Open this page from the QR code on your table."
       />
     );
   }
@@ -389,6 +388,13 @@ function ItemDrawer({
       <DrawerContent>
         <div className="mx-auto flex max-h-[78dvh] w-full max-w-2xl flex-col">
           <DrawerHeader className="text-left">
+            {item.image?.url && (
+              <img
+                src={item.image.url}
+                alt={item.image.alt ?? item.name}
+                className="mb-3 h-44 w-full rounded-lg object-cover"
+              />
+            )}
             <DrawerTitle className="text-xl">{item.name}</DrawerTitle>
             <p className="text-sm text-muted-foreground">{item.description}</p>
           </DrawerHeader>
@@ -627,10 +633,9 @@ function PublicState({
           <h1 className="text-xl font-semibold tracking-normal">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
         </div>
-        <Button type="button" variant="outline" onClick={() => window.history.back()}>
-          <ChevronLeftIcon className="size-4" />
-          Go back
-        </Button>
+        <p className="text-xs text-muted-foreground">
+          Restaurant staff can reprint QR codes from Tables.
+        </p>
       </div>
     </main>
   );

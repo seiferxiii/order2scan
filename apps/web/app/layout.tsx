@@ -17,20 +17,20 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://vercel.com"),
-  title: "Next-Tailwind Starter Template",
-  description: "Starter Template",
-  keywords: ["nextjs", "tailwindcss", "template", "starter", "kit"],
+  metadataBase: new URL("https://scan2order.net"),
+  title: "Scan2Order",
+  description: "QR ordering, kitchen display, and cashier settlement for restaurants.",
+  keywords: ["restaurant QR ordering", "kitchen display", "cashier", "Convex"],
   openGraph: {
-    siteName: "Next-Tailwind Starter Template",
-    title: "Next-Tailwind Starter Template",
-    description: "Starter Template",
+    siteName: "Scan2Order",
+    title: "Scan2Order",
+    description: "QR ordering, kitchen display, and cashier settlement for restaurants.",
     images: "/banner.png",
     type: "website",
   },
   twitter: {
-    title: "Next-Tailwind Starter Template",
-    description: "Starter Template",
+    title: "Scan2Order",
+    description: "QR ordering, kitchen display, and cashier settlement for restaurants.",
     images: "/banner.png",
     card: "summary_large_image",
   },
