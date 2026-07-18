@@ -10,7 +10,7 @@ Target: MVP for Philippine restaurant QR ordering
 
 - [ ] Confirm app environments for local, staging, and production.
 - [ ] Configure required environment variables for Next.js and Convex.
-- [ ] Verify Convex Auth is wired for staff-only authentication.
+- [x] Verify Convex Auth is wired for staff-only authentication.
 - [ ] Define deployment targets for web frontend and Convex backend.
 - [ ] Add baseline scripts for development, linting, type checking, and build verification.
 - [ ] Confirm mobile-first responsive behavior is part of every feature acceptance check.
@@ -26,30 +26,30 @@ Acceptance criteria:
 
 ## 1. Multi-tenant Data Foundation
 
-- [ ] Model `merchants`.
-- [ ] Model `stores`.
-- [ ] Model `staff`.
-- [ ] Model `roles`.
-- [ ] Model `permissions`.
-- [ ] Model `tables`.
-- [ ] Model `tableSessions`.
-- [ ] Model `categories`.
-- [ ] Model `menuItems`.
-- [ ] Model `modifierGroups`.
-- [ ] Model `modifierOptions`.
-- [ ] Model `variants`.
-- [ ] Model `orders`.
-- [ ] Model `orderItems`.
-- [ ] Model `payments`.
-- [ ] Model `subscriptions`.
-- [ ] Model `auditLogs`.
-- [ ] Model `activityLogs`.
-- [ ] Model `settings`.
-- [ ] Model `notifications`.
-- [ ] Add indexes for merchant, store, table, session, order status, and created date queries.
-- [ ] Ensure every tenant-owned record includes `merchantId`.
-- [ ] Ensure store-scoped records include `storeId`.
-- [ ] Add server-side authorization helpers for tenant isolation.
+- [x] Model `merchants`.
+- [x] Model `stores`.
+- [x] Model `staff`.
+- [x] Model `roles`.
+- [x] Model `permissions`.
+- [x] Model `tables`.
+- [x] Model `tableSessions`.
+- [x] Model `categories`.
+- [x] Model `menuItems`.
+- [x] Model `modifierGroups`.
+- [x] Model `modifierOptions`.
+- [x] Model `variants`.
+- [x] Model `orders`.
+- [x] Model `orderItems`.
+- [x] Model `payments`.
+- [x] Model `subscriptions`.
+- [x] Model `auditLogs`.
+- [x] Model `activityLogs`.
+- [x] Model `settings`.
+- [x] Model `notifications`.
+- [x] Add indexes for merchant, store, table, session, order status, and created date queries.
+- [x] Ensure every tenant-owned record includes `merchantId`.
+- [x] Ensure store-scoped records include `storeId`.
+- [x] Add server-side authorization helpers for tenant isolation.
 
 Acceptance criteria:
 
@@ -63,8 +63,8 @@ Acceptance criteria:
 
 - [ ] Implement staff sign in with Convex Auth.
 - [ ] Implement staff sign out.
-- [ ] Create role definitions for Owner, Manager, Cashier, Kitchen, and Platform Administrator.
-- [ ] Define permissions for dashboard, store management, staff management, table management, menu management, kitchen, cashier, reports, subscriptions, and platform admin.
+- [x] Create role definitions for Owner, Manager, Cashier, Kitchen, and Platform Administrator.
+- [x] Define permissions for dashboard, store management, staff management, table management, menu management, kitchen, cashier, reports, subscriptions, and platform admin.
 - [ ] Add route protection for private dashboard screens.
 - [ ] Add backend permission checks on all protected mutations and queries.
 - [ ] Add unauthorized and forbidden states in the frontend.
@@ -81,11 +81,11 @@ Acceptance criteria:
 ## 3. Merchant Onboarding
 
 - [ ] Build merchant signup flow.
-- [ ] Capture merchant name, owner profile, contact details, and initial subscription status.
-- [ ] Create first store during onboarding.
-- [ ] Allow owner to set store slug.
-- [ ] Validate store slug uniqueness.
-- [ ] Create default settings for currency, timezone, order numbering, and receipt formatting.
+- [x] Capture merchant name, owner profile, contact details, and initial subscription status.
+- [x] Create first store during onboarding.
+- [x] Allow owner to set store slug.
+- [x] Validate store slug uniqueness.
+- [x] Create default settings for currency, timezone, order numbering, and receipt formatting.
 - [ ] Redirect completed onboarding users to the merchant dashboard.
 
 Acceptance criteria:
@@ -313,9 +313,9 @@ Acceptance criteria:
 
 ## 14. Subscription and Usage Limits
 
-- [ ] Implement subscription plans: Free Trial, Starter, Growth, Enterprise.
-- [ ] Add trial start and end dates.
-- [ ] Track plan limits for stores, tables, staff, and add-ons.
+- [x] Implement subscription plans: Free Trial, Starter, Growth, Enterprise.
+- [x] Add trial start and end dates.
+- [x] Track plan limits for stores, tables, staff, and add-ons.
 - [ ] Add manual subscription management for MVP.
 - [ ] Show subscription status on merchant dashboard.
 - [ ] Enforce usage limits on store creation.
@@ -546,4 +546,3 @@ Acceptance criteria:
 - [ ] Mobile QA.
 - [ ] Beta testing.
 - [ ] Production deployment.
-
