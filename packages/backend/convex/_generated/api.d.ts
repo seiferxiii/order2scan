@@ -27,8 +27,6 @@ import type * as scan2order_subscriptions from "../scan2order/subscriptions.js";
 import type * as scan2order_tables from "../scan2order/tables.js";
 import type * as scan2order_utils from "../scan2order/utils.js";
 import type * as scan2order_validators from "../scan2order/validators.js";
-import type * as tasks_mutations from "../tasks/mutations.js";
-import type * as tasks_queries from "../tasks/queries.js";
 
 import type {
   ApiFromModules,
@@ -56,8 +54,6 @@ declare const fullApi: ApiFromModules<{
   "scan2order/tables": typeof scan2order_tables;
   "scan2order/utils": typeof scan2order_utils;
   "scan2order/validators": typeof scan2order_validators;
-  "tasks/mutations": typeof tasks_mutations;
-  "tasks/queries": typeof tasks_queries;
 }>;
 
 /**
