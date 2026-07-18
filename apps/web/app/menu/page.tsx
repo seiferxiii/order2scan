@@ -1,12 +1,18 @@
 "use client";
 
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { EyeOffIcon, ImageIcon, PlusIcon, SaveIcon, UploadIcon, UtensilsIcon } from "lucide-react";
+import { ImageIcon, PlusIcon, SaveIcon, UploadIcon, UtensilsIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { AppSidebar } from "@/features/dashboard/components/app-sidebar";
 import { api } from "@repo/backend/convex/_generated/api";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@repo/ui/components/ui/accordion";
 import { Badge } from "@repo/ui/components/ui/badge";
 import {
   Breadcrumb,
@@ -15,11 +21,19 @@ import {
   BreadcrumbPage,
 } from "@repo/ui/components/ui/breadcrumb";
 import { Button } from "@repo/ui/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@repo/ui/components/ui/dialog";
 import { Input } from "@repo/ui/components/ui/input";
 import { Label } from "@repo/ui/components/ui/label";
 import { Separator } from "@repo/ui/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@repo/ui/components/ui/sidebar";
 import { Skeleton } from "@repo/ui/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@repo/ui/components/ui/tabs";
 import { Textarea } from "@repo/ui/components/ui/textarea";
 import { cn } from "@repo/ui/lib/utils";
 
@@ -186,6 +200,7 @@ function MenuWorkspace({ store, menu }: { store: Store; menu: Category[] }) {
   const [form, setForm] = useState<ItemForm>(emptyItemForm);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
 
   const selectedCategory = useMemo(
     () => menu.find((category) => category._id === selectedCategoryId) ?? menu[0] ?? null,
@@ -268,6 +283,7 @@ function MenuWorkspace({ store, menu }: { store: Store; menu: Category[] }) {
         setSelectedItemId(itemId);
         toast.success("Menu item created.");
       }
+      setIsItemDialogOpen(false);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to save menu item.");
     } finally {
@@ -279,6 +295,13 @@ function MenuWorkspace({ store, menu }: { store: Store; menu: Category[] }) {
     setSelectedCategoryId(categoryId);
     setSelectedItemId(null);
     setForm(emptyItemForm);
+    setIsItemDialogOpen(true);
+  }
+
+  function startEditItem(categoryId: Id<"categories">, itemId: Id<"menuItems">) {
+    setSelectedCategoryId(categoryId);
+    setSelectedItemId(itemId);
+    setIsItemDialogOpen(true);
   }
 
   async function handleImageFile(file: File | undefined) {
@@ -322,194 +345,251 @@ function MenuWorkspace({ store, menu }: { store: Store; menu: Category[] }) {
   }
 
   return (
-    <section className="grid gap-4 xl:grid-cols-[18rem_1fr_25rem]">
-      <aside className="rounded-lg border p-4">
-        <h2 className="text-base font-semibold tracking-normal">Categories</h2>
-        <div className="mt-4 flex gap-2">
-          <Input
-            value={categoryName}
-            onChange={(event) => setCategoryName(event.target.value)}
-            placeholder="Mains"
-          />
-          <Button
-            size="icon"
-            onClick={handleCreateCategory}
-            disabled={busyId === "category"}
-            aria-label="Add category"
-          >
-            <PlusIcon className="size-4" />
-          </Button>
-        </div>
-        <div className="mt-4 grid gap-2">
-          {menu.map((category) => (
-            <button
-              key={category._id}
-              type="button"
-              onClick={() => setSelectedCategoryId(category._id)}
-              className={cn(
-                "rounded-md border px-3 py-2 text-left text-sm",
-                selectedCategory?._id === category._id && "border-primary bg-muted",
-              )}
-            >
-              <span className="block font-medium">{category.name}</span>
-              <span className="text-xs text-muted-foreground">
-                {category.items.length} items · {category.availability}
-              </span>
-            </button>
-          ))}
-        </div>
-      </aside>
+    <>
+      <Tabs defaultValue="items" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="items">Items</TabsTrigger>
+          <TabsTrigger value="categories">Categories</TabsTrigger>
+        </TabsList>
 
-      <div className="rounded-lg border">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
-          <div>
-            <h2 className="text-base font-semibold tracking-normal">
-              {selectedCategory?.name ?? "No category"}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Items visible to kitchen and customer flows
-            </p>
-          </div>
-          {selectedCategory && (
-            <div className="flex gap-2">
+        <TabsContent value="items" className="space-y-4">
+          <div className="flex flex-col gap-3 rounded-lg border bg-background p-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2 className="text-base font-semibold tracking-normal">Menu items</h2>
+              <p className="text-sm text-muted-foreground">
+                Edit photos, prices, status, and prep metadata by category.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row">
               <AvailabilitySelect
-                value={selectedCategory.availability}
+                value={selectedCategory?.availability ?? "available"}
                 onChange={(availability) =>
-                  updateCategoryAvailability(selectedCategory, availability)
+                  selectedCategory && updateCategoryAvailability(selectedCategory, availability)
                 }
-                disabled={busyId === selectedCategory._id}
+                disabled={!selectedCategory || busyId === selectedCategory._id}
               />
-              <Button variant="outline" onClick={() => startNewItem(selectedCategory._id)}>
+              <Button
+                type="button"
+                disabled={!selectedCategory}
+                onClick={() => selectedCategory && startNewItem(selectedCategory._id)}
+              >
                 <PlusIcon className="size-4" />
                 New item
               </Button>
             </div>
-          )}
-        </div>
-        <div className="divide-y">
-          {selectedCategory?.items.map((item) => (
-            <button
-              key={item._id}
-              type="button"
-              onClick={() => setSelectedItemId(item._id)}
-              className={cn(
-                "grid w-full gap-3 px-4 py-3 text-left md:grid-cols-[1fr_auto]",
-                selectedItemId === item._id && "bg-muted/60",
-              )}
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{item.name}</span>
-                  <Badge variant={item.availability === "available" ? "secondary" : "outline"}>
-                    {item.availability}
-                  </Badge>
-                </div>
-                <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
-                  {item.description || "No description"}
-                </p>
-              </div>
-              <span className="text-sm font-medium">{formatMoney(item.price.amount)}</span>
-            </button>
-          ))}
-          {!selectedCategory?.items.length && (
-            <div className="px-4 py-10 text-center text-sm text-muted-foreground">
-              Add the first item in this category.
-            </div>
-          )}
-        </div>
-      </div>
+          </div>
 
-      <aside className="rounded-lg border p-4">
-        <div className="flex items-center gap-2">
-          <EyeOffIcon className="size-4" />
-          <h2 className="text-base font-semibold tracking-normal">
-            {selectedItem ? "Edit item" : "New item"}
-          </h2>
-        </div>
-        <div className="mt-4 grid gap-3">
-          <Field label="Name">
-            <Input
-              value={form.name}
-              onChange={(event) => setFormValue(setForm, "name", event.target.value)}
-            />
-          </Field>
-          <Field label="Description">
-            <Textarea
-              value={form.description}
-              onChange={(event) => setFormValue(setForm, "description", event.target.value)}
-              className="min-h-20"
-            />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Price">
+          <Accordion
+            type="single"
+            collapsible
+            value={selectedCategoryId ?? undefined}
+            onValueChange={(value) => value && setSelectedCategoryId(value as Id<"categories">)}
+            className="rounded-lg border bg-background"
+          >
+            {menu.map((category) => (
+              <AccordionItem key={category._id} value={category._id}>
+                <AccordionTrigger className="px-4 hover:no-underline">
+                  <span className="flex min-w-0 flex-wrap items-center gap-2 text-left">
+                    <span className="font-semibold">{category.name}</span>
+                    <Badge variant="secondary">{category.items.length} items</Badge>
+                    <Badge
+                      variant={category.availability === "available" ? "outline" : "secondary"}
+                    >
+                      {category.availability}
+                    </Badge>
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className="px-4 pb-4">
+                  <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {category.items.map((item) => (
+                      <button
+                        key={item._id}
+                        type="button"
+                        onClick={() => startEditItem(category._id, item._id)}
+                        className={cn(
+                          "grid min-h-28 gap-3 rounded-md border bg-background p-3 text-left transition-colors hover:border-primary/60",
+                          selectedItemId === item._id && "border-primary bg-primary/5",
+                        )}
+                      >
+                        <div className="flex items-start gap-3">
+                          {item.image?.url ? (
+                            <img
+                              src={item.image.url}
+                              alt={item.image.alt ?? item.name}
+                              className="size-16 shrink-0 rounded-md object-cover"
+                            />
+                          ) : (
+                            <span className="flex size-16 shrink-0 items-center justify-center rounded-md bg-muted">
+                              <ImageIcon className="size-6 text-muted-foreground" />
+                            </span>
+                          )}
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium">{item.name}</span>
+                            <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                              {item.description || "No description"}
+                            </span>
+                          </span>
+                        </div>
+                        <span className="flex items-center justify-between gap-3 text-sm">
+                          <Badge
+                            variant={item.availability === "available" ? "secondary" : "outline"}
+                          >
+                            {item.availability}
+                          </Badge>
+                          <span className="font-semibold">{formatMoney(item.price.amount)}</span>
+                        </span>
+                      </button>
+                    ))}
+                    {category.items.length === 0 && (
+                      <button
+                        type="button"
+                        onClick={() => startNewItem(category._id)}
+                        className="flex min-h-28 items-center justify-center rounded-md border border-dashed p-4 text-sm text-muted-foreground"
+                      >
+                        Add the first item
+                      </button>
+                    )}
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </TabsContent>
+
+        <TabsContent value="categories">
+          <div className="rounded-lg border bg-background p-4">
+            <h2 className="text-base font-semibold tracking-normal">Categories</h2>
+            <div className="mt-4 flex max-w-lg gap-2">
               <Input
-                inputMode="decimal"
-                value={form.price}
-                onChange={(event) => setFormValue(setForm, "price", event.target.value)}
+                value={categoryName}
+                onChange={(event) => setCategoryName(event.target.value)}
+                placeholder="Mains"
               />
-            </Field>
-            <Field label="Prep min">
-              <Input
-                inputMode="numeric"
-                value={form.preparationTimeMinutes}
-                onChange={(event) =>
-                  setFormValue(setForm, "preparationTimeMinutes", event.target.value)
-                }
-              />
-            </Field>
-          </div>
-          <Field label="Availability">
-            <AvailabilitySelect
-              value={form.availability}
-              onChange={(availability) => setFormValue(setForm, "availability", availability)}
-            />
-          </Field>
-          <div className="grid gap-2">
-            <Label htmlFor="menu-image">Image</Label>
-            <div className="overflow-hidden rounded-md border">
-              {form.imagePreviewUrl ? (
-                <img
-                  src={form.imagePreviewUrl}
-                  alt={form.imageAlt || form.name}
-                  className="h-36 w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-36 items-center justify-center bg-muted">
-                  <ImageIcon className="size-8 text-muted-foreground" />
+              <Button
+                size="icon"
+                onClick={handleCreateCategory}
+                disabled={busyId === "category"}
+                aria-label="Add category"
+              >
+                <PlusIcon className="size-4" />
+              </Button>
+            </div>
+            <div className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+              {menu.map((category) => (
+                <div key={category._id} className="rounded-md border p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-medium">{category.name}</p>
+                      <p className="text-sm text-muted-foreground">{category.items.length} items</p>
+                    </div>
+                    <AvailabilitySelect
+                      value={category.availability}
+                      onChange={(availability) =>
+                        updateCategoryAvailability(category, availability)
+                      }
+                      disabled={busyId === category._id}
+                    />
+                  </div>
                 </div>
-              )}
-              <div className="flex items-center justify-between gap-3 border-t p-3">
-                <Input
-                  id="menu-image"
-                  type="file"
-                  accept="image/*"
-                  onChange={(event) => void handleImageFile(event.target.files?.[0])}
-                  disabled={isUploadingImage}
-                  className="min-w-0"
-                />
-                <UploadIcon className="size-4 shrink-0 text-muted-foreground" />
-              </div>
+              ))}
             </div>
           </div>
-          <Field label="Image alt">
-            <Input
-              value={form.imageAlt}
-              onChange={(event) => setFormValue(setForm, "imageAlt", event.target.value)}
-            />
-          </Field>
-          <Field label="SKU">
-            <Input
-              value={form.sku}
-              onChange={(event) => setFormValue(setForm, "sku", event.target.value)}
-            />
-          </Field>
-          <Button onClick={handleSaveItem} disabled={busyId === "item"}>
-            <SaveIcon className="size-4" />
-            Save item
-          </Button>
-        </div>
-      </aside>
-    </section>
+        </TabsContent>
+      </Tabs>
+
+      <Dialog open={isItemDialogOpen} onOpenChange={setIsItemDialogOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{selectedItem ? "Edit item" : "New item"}</DialogTitle>
+            <DialogDescription>
+              Set the details customers see and kitchen staff rely on.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <Field label="Name">
+              <Input
+                value={form.name}
+                onChange={(event) => setFormValue(setForm, "name", event.target.value)}
+              />
+            </Field>
+            <Field label="Description">
+              <Textarea
+                value={form.description}
+                onChange={(event) => setFormValue(setForm, "description", event.target.value)}
+                className="min-h-20"
+              />
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Price">
+                <Input
+                  inputMode="decimal"
+                  value={form.price}
+                  onChange={(event) => setFormValue(setForm, "price", event.target.value)}
+                />
+              </Field>
+              <Field label="Prep min">
+                <Input
+                  inputMode="numeric"
+                  value={form.preparationTimeMinutes}
+                  onChange={(event) =>
+                    setFormValue(setForm, "preparationTimeMinutes", event.target.value)
+                  }
+                />
+              </Field>
+            </div>
+            <Field label="Availability">
+              <AvailabilitySelect
+                value={form.availability}
+                onChange={(availability) => setFormValue(setForm, "availability", availability)}
+              />
+            </Field>
+            <div className="grid gap-2">
+              <Label htmlFor="menu-image">Image</Label>
+              <div className="overflow-hidden rounded-md border">
+                {form.imagePreviewUrl ? (
+                  <img
+                    src={form.imagePreviewUrl}
+                    alt={form.imageAlt || form.name}
+                    className="h-36 w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-36 items-center justify-center bg-muted">
+                    <ImageIcon className="size-8 text-muted-foreground" />
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-3 border-t p-3">
+                  <Input
+                    id="menu-image"
+                    type="file"
+                    accept="image/*"
+                    onChange={(event) => void handleImageFile(event.target.files?.[0])}
+                    disabled={isUploadingImage}
+                    className="min-w-0"
+                  />
+                  <UploadIcon className="size-4 shrink-0 text-muted-foreground" />
+                </div>
+              </div>
+            </div>
+            <Field label="Image alt">
+              <Input
+                value={form.imageAlt}
+                onChange={(event) => setFormValue(setForm, "imageAlt", event.target.value)}
+              />
+            </Field>
+            <Field label="SKU">
+              <Input
+                value={form.sku}
+                onChange={(event) => setFormValue(setForm, "sku", event.target.value)}
+              />
+            </Field>
+            <Button onClick={handleSaveItem} disabled={busyId === "item"}>
+              <SaveIcon className="size-4" />
+              Save item
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 

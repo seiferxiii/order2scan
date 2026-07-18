@@ -509,22 +509,24 @@ function QrPanel({
 
 function BulkPrintSheet({ store, tables }: { store: Store; tables: DiningTable[] }) {
   return (
-    <section className="hidden print:block">
-      <div className="grid grid-cols-2 gap-6 p-6">
-        {tables.map((table) => (
-          <div key={table._id} className="break-inside-avoid rounded-lg border p-5 text-center">
-            <p className="text-lg font-semibold">{store.name}</p>
-            <p className="mt-1 text-base">{table.name}</p>
-            <QrCode
-              id={`qr-print-${table._id}`}
-              value={table.qrUrl}
-              title={`QR code for ${table.name}`}
-              className="mx-auto mt-4 size-72"
-            />
-            <p className="mt-4 text-sm">Scan to order from this table</p>
-          </div>
-        ))}
-      </div>
+    <section className="thermal-print-root hidden print:block">
+      {tables.map((table) => (
+        <div
+          key={table._id}
+          className="thermal-print-page break-inside-avoid p-2 text-center font-mono text-black"
+        >
+          <p className="text-sm font-semibold uppercase">{store.name}</p>
+          <p className="mt-1 text-xs">{table.name}</p>
+          <QrCode
+            id={`qr-print-${table._id}`}
+            value={table.qrUrl}
+            title={`QR code for ${table.name}`}
+            className="mx-auto mt-3 size-56"
+          />
+          <p className="mt-3 text-xs font-semibold">SCAN TO ORDER</p>
+          <p className="mt-1 text-[10px] leading-tight break-all">{table.qrUrl}</p>
+        </div>
+      ))}
     </section>
   );
 }

@@ -480,8 +480,8 @@ function formatMoney(money: { amount: number; currency: "PHP" }) {
   return new Intl.NumberFormat("en-PH", {
     style: "currency",
     currency: money.currency,
-    maximumFractionDigits: 0,
-  }).format(money.amount / 100);
+    maximumFractionDigits: 2,
+  }).format(money.amount);
 }
 
 function formatDate(date: string) {

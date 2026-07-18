@@ -31,6 +31,7 @@ import { Label } from "@repo/ui/components/ui/label";
 import { Separator } from "@repo/ui/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@repo/ui/components/ui/sidebar";
 import { Skeleton } from "@repo/ui/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@repo/ui/components/ui/tabs";
 import { Textarea } from "@repo/ui/components/ui/textarea";
 import { cn } from "@repo/ui/lib/utils";
 
@@ -42,6 +43,7 @@ type FloorTable = {
   session: Doc<"tableSessions"> | null;
   runningBill: { amount: number; currency: "PHP" };
   orderCount: number;
+  itemCount: number;
 };
 type Bill = {
   orders: Array<Doc<"orders"> & { items: Doc<"orderItems">[] }>;
@@ -126,16 +128,22 @@ export default function CashierPage() {
                   detail="Create a store before opening cashier operations."
                 />
               ) : (
-                <section className="grid gap-4 xl:grid-cols-[1fr_25rem]">
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {floor.map((entry) => (
-                      <TableTile
-                        key={entry.table._id}
-                        entry={entry}
-                        isSelected={entry.session?._id === selectedSessionId}
-                        onSelect={() => setSelectedSessionId(entry.session?._id ?? null)}
-                      />
-                    ))}
+                <section className="grid gap-4 xl:grid-cols-[22rem_minmax(0,1fr)]">
+                  <div className="rounded-lg border bg-background p-3">
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <h2 className="text-sm font-semibold">Tables</h2>
+                      <Badge variant="secondary">{floor.length}</Badge>
+                    </div>
+                    <div className="grid gap-2">
+                      {floor.map((entry) => (
+                        <TableTile
+                          key={entry.table._id}
+                          entry={entry}
+                          isSelected={entry.session?._id === selectedSessionId}
+                          onSelect={() => setSelectedSessionId(entry.session?._id ?? null)}
+                        />
+                      ))}
+                    </div>
                   </div>
                   <BillPanel
                     tableName={selectedTable?.table.name}
@@ -204,9 +212,6 @@ function CashierHeader({
         <h1 className="mt-2 text-2xl font-semibold tracking-normal md:text-3xl">
           Cashier settlement
         </h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Review table bills, add counter items, record payments, and close paid sessions.
-        </p>
       </div>
       <select
         value={selectedStoreId ?? ""}
@@ -241,7 +246,7 @@ function TableTile({
       onClick={onSelect}
       disabled={!isActive}
       className={cn(
-        "min-h-36 rounded-lg border bg-background p-4 text-left transition-colors",
+        "rounded-md border bg-background p-3 text-left transition-colors",
         isActive && "hover:border-primary/60",
         isSelected && "border-primary bg-primary/5",
         !isActive && "cursor-default opacity-75",
@@ -249,21 +254,25 @@ function TableTile({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold">{entry.table.name}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{formatStatus(entry.table.status)}</p>
+          <h2 className="text-sm font-semibold">{entry.table.name}</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">{formatStatus(entry.table.status)}</p>
         </div>
         <Badge variant={isActive ? "default" : "secondary"}>
           {isActive ? "Open" : "Available"}
         </Badge>
       </div>
-      <div className="mt-6 grid grid-cols-2 gap-2 text-sm">
+      <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
         <div>
           <p className="text-muted-foreground">Bill</p>
-          <p className="font-semibold">{formatMoney(entry.runningBill)}</p>
+          <p className="font-semibold">{formatCompactMoney(entry.runningBill)}</p>
         </div>
         <div>
           <p className="text-muted-foreground">Orders</p>
           <p className="font-semibold">{entry.orderCount}</p>
+        </div>
+        <div>
+          <p className="text-muted-foreground">Items</p>
+          <p className="font-semibold">{entry.itemCount}</p>
         </div>
       </div>
     </button>
@@ -295,13 +304,13 @@ function BillPanel({
 
   useEffect(() => {
     if (bill?.balance) {
-      setPaymentAmount((bill.balance.amount / 100).toFixed(2));
+      setPaymentAmount(bill.balance.amount.toFixed(2));
     }
   }, [bill?.balance]);
 
   async function handleManualItem() {
     if (!sessionId) return;
-    const price = Math.round(Number(manualPrice) * 100);
+    const price = Math.round(Number(manualPrice) * 100) / 100;
     const quantity = Number(manualQuantity);
     if (!manualName.trim() || !Number.isFinite(price) || price < 0 || !Number.isInteger(quantity)) {
       toast.error("Enter a valid item, price, and quantity.");
@@ -331,7 +340,7 @@ function BillPanel({
 
   async function handlePayment() {
     if (!sessionId) return;
-    const amount = Math.round(Number(paymentAmount) * 100);
+    const amount = Math.round(Number(paymentAmount) * 100) / 100;
     if (!Number.isFinite(amount) || amount <= 0) {
       toast.error("Enter a valid payment amount.");
       return;
@@ -394,167 +403,204 @@ function BillPanel({
     );
   }
 
+  const itemCount = bill.orders.reduce((count, order) => count + order.items.length, 0);
+
   return (
-    <aside className="rounded-lg border bg-background">
+    <section className="rounded-lg border bg-background">
       <div className="border-b p-4">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <h2 className="text-lg font-semibold">{tableName ?? "Table bill"}</h2>
-            <p className="text-sm text-muted-foreground">
-              {bill.orders.length} orders · {bill.payments.length} payments
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-xl font-semibold tracking-normal">{tableName ?? "Table bill"}</h2>
+              <Badge variant={bill.balance.amount === 0 ? "default" : "secondary"}>
+                {bill.balance.amount === 0 ? "Paid" : "Open"}
+              </Badge>
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {bill.orders.length} orders · {itemCount} items · {bill.payments.length} payments
             </p>
           </div>
-          <Badge variant={bill.balance.amount === 0 ? "default" : "secondary"}>
-            {bill.balance.amount === 0 ? "Paid" : "Open"}
-          </Badge>
+          <div className="grid gap-2 sm:grid-cols-3 lg:min-w-[28rem]">
+            <Metric label="Total" value={formatMoney(bill.total)} />
+            <Metric label="Paid" value={formatMoney(bill.paid)} />
+            <Metric label="Balance" value={formatMoney(bill.balance)} strong />
+          </div>
         </div>
       </div>
 
-      <div className="space-y-5 p-4">
-        <div className="space-y-2">
+      <div className="grid gap-4 p-4 xl:grid-cols-[minmax(0,1fr)_23rem]">
+        <div className="space-y-3">
           {bill.orders.length === 0 && (
-            <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">
+            <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
               No billable orders yet.
             </p>
           )}
           {bill.orders.map((order) => (
-            <div
-              key={order._id}
-              className="flex items-center justify-between gap-3 rounded-md border px-3 py-2"
-            >
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium">#{order.orderNumber}</p>
-                <p className="text-xs text-muted-foreground">{formatStatus(order.status)}</p>
-              </div>
-              <p className="text-sm font-semibold">{formatMoney(order.total)}</p>
-            </div>
+            <OrderBillCard key={order._id} order={order} />
           ))}
         </div>
 
-        <div className="rounded-md bg-muted/45 p-3 text-sm">
-          <div className="flex justify-between">
-            <span>Total</span>
-            <strong>{formatMoney(bill.total)}</strong>
-          </div>
-          <div className="mt-1 flex justify-between text-muted-foreground">
-            <span>Paid</span>
-            <span>{formatMoney(bill.paid)}</span>
-          </div>
-          <Separator className="my-2" />
-          <div className="flex justify-between text-base">
-            <span>Balance</span>
-            <strong>{formatMoney(bill.balance)}</strong>
-          </div>
-        </div>
+        <Tabs defaultValue={bill.balance.amount > 0 ? "payment" : "receipt"} className="min-w-0">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="payment">Payment</TabsTrigger>
+            <TabsTrigger value="item">Item</TabsTrigger>
+            <TabsTrigger value="receipt">Receipt</TabsTrigger>
+          </TabsList>
 
-        <ReceiptPreview tableName={tableName} bill={bill} onPrint={handlePrintReceipt} />
-
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold">Manual item</h3>
-          <div className="grid gap-2">
-            <Label htmlFor="manual-name">Item</Label>
-            <Input
-              id="manual-name"
-              value={manualName}
-              onChange={(event) => setManualName(event.target.value)}
-              placeholder="Counter item"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-2">
+          <TabsContent value="payment" className="space-y-3 rounded-md border p-3">
+            <div className="grid grid-cols-2 gap-2">
+              {paymentMethods.map((method) => (
+                <Button
+                  key={method.value}
+                  type="button"
+                  variant={paymentMethod === method.value ? "default" : "outline"}
+                  className="justify-start gap-1.5"
+                  onClick={() => setPaymentMethod(method.value)}
+                >
+                  {method.icon}
+                  {method.label}
+                </Button>
+              ))}
+            </div>
             <div className="grid gap-2">
-              <Label htmlFor="manual-price">Price</Label>
+              <Label htmlFor="payment-amount">Amount</Label>
               <Input
-                id="manual-price"
+                id="payment-amount"
                 inputMode="decimal"
-                value={manualPrice}
-                onChange={(event) => setManualPrice(event.target.value)}
-                placeholder="0.00"
+                value={paymentAmount}
+                onChange={(event) => setPaymentAmount(event.target.value)}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="manual-quantity">Qty</Label>
+              <Label htmlFor="reference-number">Reference</Label>
               <Input
-                id="manual-quantity"
-                inputMode="numeric"
-                value={manualQuantity}
-                onChange={(event) => setManualQuantity(event.target.value)}
+                id="reference-number"
+                value={referenceNumber}
+                onChange={(event) => setReferenceNumber(event.target.value)}
+                placeholder="Optional"
               />
             </div>
-          </div>
-          <Textarea
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            placeholder="Notes"
-          />
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full gap-1.5"
-            disabled={isSubmitting}
-            onClick={handleManualItem}
-          >
-            <PlusIcon className="size-4" />
-            Add item
-          </Button>
-        </div>
+            <Button
+              type="button"
+              className="w-full gap-1.5"
+              disabled={isSubmitting}
+              onClick={handlePayment}
+            >
+              <ReceiptTextIcon className="size-4" />
+              Record payment
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full gap-1.5"
+              disabled={isSubmitting || bill.balance.amount > 0}
+              onClick={handleClose}
+            >
+              <DoorClosedIcon className="size-4" />
+              Close table
+            </Button>
+          </TabsContent>
 
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold">Payment</h3>
-          <div className="grid grid-cols-2 gap-2">
-            {paymentMethods.map((method) => (
-              <Button
-                key={method.value}
-                type="button"
-                variant={paymentMethod === method.value ? "default" : "outline"}
-                className="justify-start gap-1.5"
-                onClick={() => setPaymentMethod(method.value)}
-              >
-                {method.icon}
-                {method.label}
-              </Button>
-            ))}
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="payment-amount">Amount</Label>
-            <Input
-              id="payment-amount"
-              inputMode="decimal"
-              value={paymentAmount}
-              onChange={(event) => setPaymentAmount(event.target.value)}
+          <TabsContent value="item" className="space-y-3 rounded-md border p-3">
+            <div className="grid gap-2">
+              <Label htmlFor="manual-name">Item</Label>
+              <Input
+                id="manual-name"
+                value={manualName}
+                onChange={(event) => setManualName(event.target.value)}
+                placeholder="Counter item"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="grid gap-2">
+                <Label htmlFor="manual-price">Price</Label>
+                <Input
+                  id="manual-price"
+                  inputMode="decimal"
+                  value={manualPrice}
+                  onChange={(event) => setManualPrice(event.target.value)}
+                  placeholder="0.00"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="manual-quantity">Qty</Label>
+                <Input
+                  id="manual-quantity"
+                  inputMode="numeric"
+                  value={manualQuantity}
+                  onChange={(event) => setManualQuantity(event.target.value)}
+                />
+              </div>
+            </div>
+            <Textarea
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              placeholder="Notes"
+              className="min-h-20"
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="reference-number">Reference</Label>
-            <Input
-              id="reference-number"
-              value={referenceNumber}
-              onChange={(event) => setReferenceNumber(event.target.value)}
-              placeholder="Optional"
-            />
-          </div>
-          <Button
-            type="button"
-            className="w-full gap-1.5"
-            disabled={isSubmitting}
-            onClick={handlePayment}
-          >
-            <ReceiptTextIcon className="size-4" />
-            Record payment
-          </Button>
-        </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full gap-1.5"
+              disabled={isSubmitting}
+              onClick={handleManualItem}
+            >
+              <PlusIcon className="size-4" />
+              Add item
+            </Button>
+          </TabsContent>
 
-        <Button
-          type="button"
-          variant="secondary"
-          className="w-full gap-1.5"
-          disabled={isSubmitting || bill.balance.amount > 0}
-          onClick={handleClose}
-        >
-          <DoorClosedIcon className="size-4" />
-          Close table
-        </Button>
+          <TabsContent value="receipt" className="rounded-md border p-3">
+            <ReceiptPreview tableName={tableName} bill={bill} onPrint={handlePrintReceipt} />
+          </TabsContent>
+        </Tabs>
       </div>
-    </aside>
+    </section>
+  );
+}
+
+function Metric({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className="rounded-md bg-muted/45 px-3 py-2">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className={cn("mt-1 text-sm font-semibold", strong && "text-base")}>{value}</p>
+    </div>
+  );
+}
+
+function OrderBillCard({ order }: { order: Bill["orders"][number] }) {
+  return (
+    <article className="rounded-md border">
+      <div className="flex items-start justify-between gap-3 border-b px-3 py-2">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">#{order.orderNumber}</p>
+          <p className="text-xs text-muted-foreground">{formatStatus(order.status)}</p>
+        </div>
+        <p className="text-sm font-semibold">{formatMoney(order.total)}</p>
+      </div>
+      <div className="divide-y">
+        {order.items.map((item) => (
+          <div key={item._id} className="grid gap-1 px-3 py-2 text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <span className="min-w-0 font-medium">
+                {item.snapshot.quantity}x {item.snapshot.name}
+              </span>
+              <span className="shrink-0 text-muted-foreground">
+                {formatMoney({ amount: item.snapshot.lineTotal, currency: "PHP" })}
+              </span>
+            </div>
+            {item.snapshot.selectedVariant && (
+              <p className="text-xs text-muted-foreground">{item.snapshot.selectedVariant.name}</p>
+            )}
+            {item.snapshot.selectedModifiers.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {item.snapshot.selectedModifiers.map((modifier) => modifier.name).join(", ")}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+    </article>
   );
 }
 
@@ -580,7 +626,7 @@ function ReceiptPreview({
         </Button>
       </div>
 
-      <div className="space-y-3 rounded-sm border border-dashed p-3 font-mono text-xs print:border-none print:p-0">
+      <div className="thermal-print-root space-y-3 rounded-sm border border-dashed p-3 font-mono text-xs print:border-none print:p-0">
         <div className="text-center">
           <p className="font-semibold">Scan2Order Receipt</p>
           <p>{tableName ?? "Table bill"}</p>
@@ -692,24 +738,32 @@ function CashierSkeleton() {
   return (
     <div className="space-y-5">
       <Skeleton className="h-24 rounded-lg" />
-      <div className="grid gap-4 xl:grid-cols-[1fr_25rem]">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 xl:grid-cols-[22rem_minmax(0,1fr)]">
+        <div className="grid gap-2">
           {Array.from({ length: 6 }).map((_, index) => (
-            <Skeleton key={index} className="h-36 rounded-lg" />
+            <Skeleton key={index} className="h-24 rounded-lg" />
           ))}
         </div>
-        <Skeleton className="h-[40rem] rounded-lg" />
+        <Skeleton className="h-[34rem] rounded-lg" />
       </div>
     </div>
   );
+}
+
+function formatCompactMoney(money: { amount: number; currency: "PHP" }) {
+  return new Intl.NumberFormat("en-PH", {
+    style: "currency",
+    currency: money.currency,
+    maximumFractionDigits: 0,
+  }).format(money.amount);
 }
 
 function formatMoney(money: { amount: number; currency: "PHP" }) {
   return new Intl.NumberFormat("en-PH", {
     style: "currency",
     currency: money.currency,
-    maximumFractionDigits: 0,
-  }).format(money.amount / 100);
+    maximumFractionDigits: 2,
+  }).format(money.amount);
 }
 
 function formatStatus(status: string) {

@@ -6,7 +6,7 @@ import { defaultBusinessHours, normalizeSlug, trimOptional } from "./utils";
 import { businessHoursDay, imageRef } from "./validators";
 
 import type { Doc, Id } from "../_generated/dataModel";
-import type { MutationCtx } from "../_generated/server";
+import type { MutationCtx, QueryCtx } from "../_generated/server";
 
 export const list = query({
   args: {
@@ -31,11 +31,12 @@ export const list = query({
           )
           .collect();
 
-    if (staffMember.role === "owner" || staffMember.role === "platform_admin") {
-      return stores;
-    }
+    const allowedStores =
+      staffMember.role === "owner" || staffMember.role === "platform_admin"
+        ? stores
+        : stores.filter((store) => staffMember.storeIds.some((storeId) => storeId === store._id));
 
-    return stores.filter((store) => staffMember.storeIds.some((storeId) => storeId === store._id));
+    return await Promise.all(allowedStores.map((store) => resolveStoreLogo(ctx, store)));
   },
 });
 
@@ -56,7 +57,21 @@ export const get = query({
       storeId: store._id,
     });
 
-    return store;
+    return await resolveStoreLogo(ctx, store);
+  },
+});
+
+export const generateLogoUploadUrl = mutation({
+  args: {
+    merchantId: v.id("merchants"),
+  },
+  handler: async (ctx, args) => {
+    await requireMerchantStaff(ctx, {
+      merchantId: args.merchantId,
+      permission: permissions.storesManage,
+    });
+
+    return await ctx.storage.generateUploadUrl();
   },
 });
 
@@ -255,4 +270,20 @@ async function ensureStoreLimitAvailable(ctx: MutationCtx, merchantId: Id<"merch
   if (effectiveLimit !== undefined && activeStores.length >= effectiveLimit) {
     throw new Error("Store limit reached for this subscription.");
   }
+}
+
+async function resolveStoreLogo(ctx: QueryCtx, store: Doc<"stores">) {
+  if (!store.logo?.storageId) {
+    return store;
+  }
+
+  const url = await ctx.storage.getUrl(store.logo.storageId);
+
+  return {
+    ...store,
+    logo: {
+      ...store.logo,
+      url: url ?? store.logo.url,
+    },
+  };
 }

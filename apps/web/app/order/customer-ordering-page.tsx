@@ -646,5 +646,5 @@ function formatMoney(money: Money) {
     style: "currency",
     currency: money.currency,
     maximumFractionDigits: 2,
-  }).format(money.amount / 100);
+  }).format(money.amount);
 }

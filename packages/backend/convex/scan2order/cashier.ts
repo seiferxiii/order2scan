@@ -4,13 +4,21 @@ import { mutation, query } from "../_generated/server";
 import { permissions, requireMerchantStaff } from "./access";
 import { discountType, paymentMethod } from "./validators";
 
-import type { Id } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 
 const phpMoney = v.object({
   amount: v.number(),
   currency: v.literal("PHP"),
 });
+
+type SessionBill = {
+  orders: Array<Doc<"orders"> & { items: Doc<"orderItems">[] }>;
+  payments: Doc<"payments">[];
+  total: { amount: number; currency: "PHP" };
+  paid: { amount: number; currency: "PHP" };
+  balance: { amount: number; currency: "PHP" };
+};
 
 export const floor = query({
   args: {
@@ -39,22 +47,51 @@ export const floor = query({
         .filter((table) => table.status !== "archived")
         .sort((left, right) => left.sortOrder - right.sortOrder)
         .map(async (table) => {
-          const session = await ctx.db
-            .query("tableSessions")
-            .withIndex("by_table_status", (q) => q.eq("tableId", table._id).eq("status", "active"))
-            .first();
-          const bill = session ? await calculateSessionBill(ctx, session._id) : emptyBill();
+          const sessionWithBill = await findCashierSessionForTable(ctx, table._id);
+          const session = sessionWithBill?.session ?? null;
+          const bill = sessionWithBill?.bill ?? emptyBill();
 
           return {
             table,
             session,
             runningBill: bill.balance,
             orderCount: bill.orders.length,
+            itemCount: bill.orders.reduce(
+              (count: number, order: SessionBill["orders"][number]) => count + order.items.length,
+              0,
+            ),
           };
         }),
     );
   },
 });
+
+async function findCashierSessionForTable(ctx: QueryCtx, tableId: Id<"tables">) {
+  const sessions = await ctx.db
+    .query("tableSessions")
+    .withIndex("by_table_status", (q) => q.eq("tableId", tableId).eq("status", "active"))
+    .collect();
+
+  const sessionsWithBills = await Promise.all(
+    sessions.map(async (session) => ({
+      session,
+      bill: await calculateSessionBill(ctx, session._id),
+    })),
+  );
+
+  return (
+    sessionsWithBills.sort((left, right) => {
+      const leftHasActivity = hasBillActivity(left.bill);
+      const rightHasActivity = hasBillActivity(right.bill);
+      if (leftHasActivity !== rightHasActivity) return leftHasActivity ? -1 : 1;
+      return right.session.lastActivityAt - left.session.lastActivityAt;
+    })[0] ?? null
+  );
+}
+
+function hasBillActivity(bill: SessionBill) {
+  return bill.orders.length > 0 || bill.payments.length > 0 || bill.total.amount > 0;
+}
 
 export const bill = query({
   args: {

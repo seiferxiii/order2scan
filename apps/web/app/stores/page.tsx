@@ -1,7 +1,18 @@
 "use client";
 
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { ArchiveIcon, Building2Icon, SaveIcon, StoreIcon } from "lucide-react";
+import {
+  ArchiveIcon,
+  Building2Icon,
+  EditIcon,
+  ImageIcon,
+  MapPinIcon,
+  PhoneIcon,
+  PlusIcon,
+  SaveIcon,
+  StoreIcon,
+  UploadIcon,
+} from "lucide-react";
 import { Link } from "next-view-transitions";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -16,6 +27,13 @@ import {
   BreadcrumbPage,
 } from "@repo/ui/components/ui/breadcrumb";
 import { Button } from "@repo/ui/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@repo/ui/components/ui/dialog";
 import { Input } from "@repo/ui/components/ui/input";
 import { Label } from "@repo/ui/components/ui/label";
 import { Separator } from "@repo/ui/components/ui/separator";
@@ -33,7 +51,8 @@ type StoreFormState = {
   slug: string;
   address: string;
   contactNumber: string;
-  logoUrl: string;
+  logoStorageId?: Id<"_storage">;
+  logoPreviewUrl: string;
   logoAlt: string;
 };
 
@@ -42,7 +61,7 @@ const emptyStoreForm: StoreFormState = {
   slug: "",
   address: "",
   contactNumber: "",
-  logoUrl: "",
+  logoPreviewUrl: "",
   logoAlt: "",
 };
 
@@ -175,10 +194,13 @@ function StoresWorkspace({ access, stores }: { access: MerchantAccess; stores: S
   const createStore = useMutation(api.scan2order.stores.create);
   const updateStore = useMutation(api.scan2order.stores.update);
   const archiveStore = useMutation(api.scan2order.stores.archive);
+  const generateLogoUploadUrl = useMutation(api.scan2order.stores.generateLogoUploadUrl);
   const [mode, setMode] = useState<"create" | "edit">("create");
   const [selectedStoreId, setSelectedStoreId] = useState<Id<"stores"> | null>(null);
   const [form, setForm] = useState<StoreFormState>(emptyStoreForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
 
   const selectedStore = stores.find((store) => store._id === selectedStoreId) ?? null;
 
@@ -192,12 +214,14 @@ function StoresWorkspace({ access, stores }: { access: MerchantAccess; stores: S
     setMode("create");
     setSelectedStoreId(null);
     setForm(emptyStoreForm);
+    setIsEditorOpen(true);
   }
 
   function startEdit(store: Store) {
     setMode("edit");
     setSelectedStoreId(store._id);
     setForm(storeToForm(store));
+    setIsEditorOpen(true);
   }
 
   function updateField(field: keyof StoreFormState, value: string) {
@@ -235,6 +259,7 @@ function StoresWorkspace({ access, stores }: { access: MerchantAccess; stores: S
         });
         toast.success("Store updated.");
       }
+      setIsEditorOpen(false);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to save store.");
     } finally {
@@ -255,137 +280,262 @@ function StoresWorkspace({ access, stores }: { access: MerchantAccess; stores: S
     }
   }
 
+  async function handleLogoFile(file: File | undefined) {
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Choose an image file.");
+      return;
+    }
+
+    setIsUploadingLogo(true);
+    try {
+      const uploadUrl = await generateLogoUploadUrl({ merchantId: access.merchantId });
+      const response = await fetch(uploadUrl, {
+        method: "POST",
+        headers: { "Content-Type": file.type },
+        body: file,
+      });
+
+      if (!response.ok) {
+        throw new Error("Logo upload failed.");
+      }
+
+      const { storageId } = (await response.json()) as { storageId: Id<"_storage"> };
+      const previewUrl = window.URL.createObjectURL(file);
+
+      setForm((current) => ({
+        ...current,
+        logoStorageId: storageId,
+        logoPreviewUrl: previewUrl,
+        logoAlt: current.logoAlt || file.name.replace(/\.[^.]+$/, ""),
+      }));
+      toast.success("Logo uploaded.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to upload logo.");
+    } finally {
+      setIsUploadingLogo(false);
+    }
+  }
+
   return (
-    <section className="grid gap-4 xl:grid-cols-[1fr_26rem]">
-      <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-        <button
-          type="button"
-          className={cn(
-            "min-h-44 rounded-lg border border-dashed p-4 text-left transition-colors hover:border-primary/60",
-            mode === "create" && "border-primary bg-primary/5",
-          )}
-          onClick={startCreate}
-        >
-          <StoreIcon className="size-7 text-muted-foreground" />
-          <h2 className="mt-4 text-base font-semibold">Create store</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Add another branch within the subscription limit.
-          </p>
-        </button>
-
-        {stores.map((store) => (
-          <div
-            key={store._id}
-            className={cn(
-              "rounded-lg border bg-background p-4 transition-colors",
-              selectedStoreId === store._id && mode === "edit" && "border-primary bg-primary/5",
-            )}
-          >
-            <button type="button" className="w-full text-left" onClick={() => startEdit(store)}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="truncate text-base font-semibold">{store.name}</h2>
-                  <p className="mt-1 truncate text-sm text-muted-foreground">/{store.slug}</p>
-                </div>
-                <Badge variant="secondary">{formatStatus(store.status)}</Badge>
-              </div>
-              <p className="mt-4 line-clamp-2 min-h-10 text-sm text-muted-foreground">
-                {store.address ?? "No address set"}
-              </p>
-            </button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mt-4 gap-1.5"
-              disabled={isSubmitting}
-              onClick={() => void handleArchive(store)}
-            >
-              <ArchiveIcon className="size-4" />
-              Archive
-            </Button>
+    <>
+      <section className="rounded-lg border bg-background">
+        <div className="flex flex-col gap-3 border-b p-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="text-base font-semibold tracking-normal">Active branches</h2>
+            <p className="text-sm text-muted-foreground">
+              Store details used by QR menus, cashier, kitchen, and reports.
+            </p>
           </div>
-        ))}
-      </div>
-
-      <aside className="rounded-lg border bg-background p-4">
-        <div>
-          <h2 className="text-lg font-semibold">
-            {mode === "create" ? "New store" : "Edit store"}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            These details appear in operational views and customer QR flows.
-          </p>
-        </div>
-
-        <div className="mt-5 space-y-4">
-          <div className="grid gap-2">
-            <Label htmlFor="store-name">Store name</Label>
-            <Input
-              id="store-name"
-              value={form.name}
-              onChange={(event) => updateField("name", event.target.value)}
-              placeholder="Santos Cafe Makati"
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="store-slug">Store slug</Label>
-            <Input
-              id="store-slug"
-              value={form.slug}
-              onChange={(event) => updateField("slug", event.target.value)}
-              placeholder="santos-cafe-makati"
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="store-address">Address</Label>
-            <Input
-              id="store-address"
-              value={form.address}
-              onChange={(event) => updateField("address", event.target.value)}
-              placeholder="123 Salcedo Street, Makati City"
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="store-contact">Contact number</Label>
-            <Input
-              id="store-contact"
-              value={form.contactNumber}
-              onChange={(event) => updateField("contactNumber", event.target.value)}
-              placeholder="+63 2 8123 4567"
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="store-logo">Logo URL</Label>
-            <Input
-              id="store-logo"
-              value={form.logoUrl}
-              onChange={(event) => updateField("logoUrl", event.target.value)}
-              placeholder="https://example.com/logo.png"
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="store-logo-alt">Logo alt text</Label>
-            <Input
-              id="store-logo-alt"
-              value={form.logoAlt}
-              onChange={(event) => updateField("logoAlt", event.target.value)}
-              placeholder="Santos Cafe logo"
-            />
-          </div>
-
-          <Button
-            type="button"
-            className="w-full gap-1.5"
-            disabled={isSubmitting}
-            onClick={handleSubmit}
-          >
-            <SaveIcon className="size-4" />
-            {mode === "create" ? "Create store" : "Save changes"}
+          <Button type="button" className="gap-1.5 md:self-start" onClick={startCreate}>
+            <PlusIcon className="size-4" />
+            New branch
           </Button>
         </div>
-      </aside>
-    </section>
+
+        {stores.length === 0 ? (
+          <button
+            type="button"
+            onClick={startCreate}
+            className="flex min-h-72 w-full items-center justify-center border-dashed p-8 text-center"
+          >
+            <span className="max-w-sm">
+              <span className="mx-auto flex size-10 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                <StoreIcon className="size-5" />
+              </span>
+              <span className="mt-3 block font-semibold">Create your first branch</span>
+              <span className="mt-1 block text-sm text-muted-foreground">
+                Branches are where tables, menus, cashier activity, and kitchen queues attach.
+              </span>
+            </span>
+          </button>
+        ) : (
+          <div className="divide-y">
+            {stores.map((store) => (
+              <StoreRow
+                key={store._id}
+                store={store}
+                isSelected={selectedStoreId === store._id && mode === "edit"}
+                isSubmitting={isSubmitting}
+                onEdit={() => startEdit(store)}
+                onArchive={() => void handleArchive(store)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{mode === "create" ? "New branch" : "Edit branch"}</DialogTitle>
+            <DialogDescription>
+              These details appear in operational views and customer QR flows.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="store-name">Store name</Label>
+              <Input
+                id="store-name"
+                value={form.name}
+                onChange={(event) => updateField("name", event.target.value)}
+                placeholder="Santos Cafe Makati"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="store-slug">Store slug</Label>
+              <Input
+                id="store-slug"
+                value={form.slug}
+                onChange={(event) => updateField("slug", event.target.value)}
+                placeholder="santos-cafe-makati"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="store-address">Address</Label>
+              <Input
+                id="store-address"
+                value={form.address}
+                onChange={(event) => updateField("address", event.target.value)}
+                placeholder="123 Salcedo Street, Makati City"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="store-contact">Contact number</Label>
+              <Input
+                id="store-contact"
+                value={form.contactNumber}
+                onChange={(event) => updateField("contactNumber", event.target.value)}
+                placeholder="+63 2 8123 4567"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="store-logo">Store logo</Label>
+              <div className="overflow-hidden rounded-md border">
+                {form.logoPreviewUrl ? (
+                  <img
+                    src={form.logoPreviewUrl}
+                    alt={form.logoAlt || form.name}
+                    className="h-36 w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-36 items-center justify-center bg-muted">
+                    <ImageIcon className="size-8 text-muted-foreground" />
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-3 border-t p-3">
+                  <Input
+                    id="store-logo"
+                    type="file"
+                    accept="image/*"
+                    onChange={(event) => void handleLogoFile(event.target.files?.[0])}
+                    disabled={isUploadingLogo}
+                    className="min-w-0"
+                  />
+                  <UploadIcon className="size-4 shrink-0 text-muted-foreground" />
+                </div>
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="store-logo-alt">Logo alt text</Label>
+              <Input
+                id="store-logo-alt"
+                value={form.logoAlt}
+                onChange={(event) => updateField("logoAlt", event.target.value)}
+                placeholder="Santos Cafe logo"
+              />
+            </div>
+
+            <Button
+              type="button"
+              className="w-full gap-1.5"
+              disabled={isSubmitting}
+              onClick={handleSubmit}
+            >
+              <SaveIcon className="size-4" />
+              {mode === "create" ? "Create store" : "Save changes"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function StoreRow({
+  store,
+  isSelected,
+  isSubmitting,
+  onEdit,
+  onArchive,
+}: {
+  store: Store;
+  isSelected: boolean;
+  isSubmitting: boolean;
+  onEdit: () => void;
+  onArchive: () => void;
+}) {
+  return (
+    <div
+      className={cn(
+        "grid gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_auto]",
+        isSelected && "bg-primary/5",
+      )}
+    >
+      <button type="button" className="min-w-0 text-left" onClick={onEdit}>
+        <div className="flex min-w-0 items-start gap-3">
+          {store.logo?.url ? (
+            <img
+              src={store.logo.url}
+              alt={store.logo.alt ?? store.name}
+              className="size-14 shrink-0 rounded-md border object-cover"
+            />
+          ) : (
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-md border bg-muted text-muted-foreground">
+              <StoreIcon className="size-5" />
+            </span>
+          )}
+          <span className="min-w-0">
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="truncate text-base font-semibold">{store.name}</span>
+              <Badge variant="secondary">{formatStatus(store.status)}</Badge>
+            </span>
+            <span className="mt-1 block truncate text-sm text-muted-foreground">/{store.slug}</span>
+            <span className="mt-3 grid gap-1 text-sm text-muted-foreground md:grid-cols-2">
+              <span className="flex min-w-0 items-center gap-1.5">
+                <MapPinIcon className="size-3.5 shrink-0" />
+                <span className="truncate">{store.address ?? "No address set"}</span>
+              </span>
+              <span className="flex min-w-0 items-center gap-1.5">
+                <PhoneIcon className="size-3.5 shrink-0" />
+                <span className="truncate">{store.contactNumber ?? "No contact set"}</span>
+              </span>
+            </span>
+          </span>
+        </div>
+      </button>
+
+      <div className="flex items-center gap-2 lg:justify-end">
+        <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={onEdit}>
+          <EditIcon className="size-4" />
+          Edit
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="gap-1.5"
+          disabled={isSubmitting}
+          onClick={onArchive}
+        >
+          <ArchiveIcon className="size-4" />
+          Archive
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -439,15 +589,15 @@ function storeToForm(store: Store): StoreFormState {
     slug: store.slug,
     address: store.address ?? "",
     contactNumber: store.contactNumber ?? "",
-    logoUrl: store.logo?.url ?? "",
+    logoStorageId: store.logo?.storageId,
+    logoPreviewUrl: store.logo?.url ?? "",
     logoAlt: store.logo?.alt ?? "",
   };
 }
 
 function logoValue(form: StoreFormState) {
-  const url = optionalValue(form.logoUrl);
   const alt = optionalValue(form.logoAlt);
-  return url || alt ? { url, alt } : undefined;
+  return form.logoStorageId || alt ? { storageId: form.logoStorageId, alt } : undefined;
 }
 
 function optionalValue(value: string) {

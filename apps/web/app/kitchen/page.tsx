@@ -212,13 +212,16 @@ export default function KitchenPage() {
                   detail="Create a store before opening the kitchen board."
                 />
               ) : (
-                <section className="grid gap-3 xl:grid-cols-5">
+                <section className="flex gap-3 overflow-x-auto pb-3">
                   {columns.map((column) => {
                     const columnOrders = activeOrders.filter(
                       (order) => order.status === column.status,
                     );
                     return (
-                      <div key={column.status} className="rounded-lg border bg-muted/20">
+                      <div
+                        key={column.status}
+                        className="min-w-[18rem] flex-1 rounded-lg border bg-muted/20 xl:min-w-[16rem]"
+                      >
                         <div className="flex items-center justify-between gap-2 border-b p-3">
                           <div className="flex items-center gap-2">
                             <span className="flex size-7 items-center justify-center rounded-md bg-background text-muted-foreground">
@@ -378,7 +381,10 @@ function KitchenTicket({
             {formatElapsed(now - (order.submittedAt ?? order.createdAt))}
           </p>
         </div>
-        <Badge variant={order.status === "ready" ? "default" : "outline"}>
+        <Badge
+          variant={order.status === "ready" ? "default" : "outline"}
+          className="shrink-0 whitespace-nowrap"
+        >
           {formatStatus(order.status)}
         </Badge>
       </div>
@@ -387,10 +393,10 @@ function KitchenTicket({
         {order.items.map((item) => (
           <div key={item._id} className="rounded-md bg-muted/45 p-2">
             <div className="flex items-start justify-between gap-2">
-              <p className="text-sm font-medium">
+              <p className="min-w-0 text-sm font-medium">
                 {item.snapshot.quantity}x {item.snapshot.name}
               </p>
-              <span className="text-xs text-muted-foreground">
+              <span className="shrink-0 text-xs text-muted-foreground">
                 {formatMoney({ amount: item.snapshot.lineTotal, currency: "PHP" })}
               </span>
             </div>
@@ -417,7 +423,7 @@ function KitchenTicket({
         <p className="mt-3 rounded-md border px-2 py-1.5 text-xs">{order.customerNotes}</p>
       )}
       {next && (
-        <div className="mt-3 grid gap-2 sm:grid-cols-[auto_1fr]">
+        <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,auto)_minmax(0,1fr)]">
           {isNew && (
             <Button type="button" variant="outline" onClick={() => onMarkSeen([order._id])}>
               Mark seen
@@ -470,9 +476,9 @@ function KitchenSkeleton() {
   return (
     <div className="space-y-5">
       <Skeleton className="h-24 rounded-lg" />
-      <div className="grid gap-3 xl:grid-cols-5">
+      <div className="flex gap-3 overflow-hidden">
         {Array.from({ length: 5 }).map((_, index) => (
-          <Skeleton key={index} className="h-96 rounded-lg" />
+          <Skeleton key={index} className="h-96 min-w-[18rem] flex-1 rounded-lg" />
         ))}
       </div>
     </div>
@@ -483,8 +489,8 @@ function formatMoney(money: { amount: number; currency: "PHP" }) {
   return new Intl.NumberFormat("en-PH", {
     style: "currency",
     currency: money.currency,
-    maximumFractionDigits: 0,
-  }).format(money.amount / 100);
+    maximumFractionDigits: 2,
+  }).format(money.amount);
 }
 
 function formatElapsed(milliseconds: number) {
