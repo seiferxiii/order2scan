@@ -114,6 +114,126 @@ export const bill = query({
   },
 });
 
+export const menuItems = query({
+  args: {
+    storeId: v.id("stores"),
+  },
+  handler: async (ctx, args) => {
+    const store = await ctx.db.get(args.storeId);
+
+    if (!store || store.status !== "active") {
+      return [];
+    }
+
+    await requireMerchantStaff(ctx, {
+      merchantId: store.merchantId,
+      permission: permissions.cashierUse,
+      storeId: store._id,
+    });
+
+    const [categories, items] = await Promise.all([
+      ctx.db
+        .query("categories")
+        .withIndex("by_store", (q) => q.eq("storeId", store._id))
+        .collect(),
+      ctx.db
+        .query("menuItems")
+        .withIndex("by_store", (q) => q.eq("storeId", store._id))
+        .collect(),
+    ]);
+    const categoriesById = new Map(categories.map((category) => [category._id, category]));
+
+    return items
+      .filter((item) => item.availability === "available")
+      .sort((left, right) => left.sortOrder - right.sortOrder)
+      .map((item) => ({
+        _id: item._id,
+        name: item.name,
+        sku: item.sku,
+        price: item.price,
+        categoryName: categoriesById.get(item.categoryId)?.name ?? "Menu",
+        preparationTimeMinutes: item.preparationTimeMinutes,
+      }));
+  },
+});
+
+export const addMenuItem = mutation({
+  args: {
+    tableSessionId: v.id("tableSessions"),
+    menuItemId: v.id("menuItems"),
+    quantity: v.number(),
+    notes: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    if (!Number.isInteger(args.quantity) || args.quantity < 1) {
+      throw new Error("Quantity must be at least 1.");
+    }
+
+    const session = await requireActiveSession(ctx, args.tableSessionId);
+    const staffMember = await requireMerchantStaff(ctx, {
+      merchantId: session.merchantId,
+      permission: permissions.cashierUse,
+      storeId: session.storeId,
+    });
+    const item = await ctx.db.get(args.menuItemId);
+
+    if (!item || item.storeId !== session.storeId || item.availability !== "available") {
+      throw new Error("Available menu item not found.");
+    }
+
+    const now = Date.now();
+    const lineTotal = item.price.amount * args.quantity;
+    const orderId = await ctx.db.insert("orders", {
+      merchantId: session.merchantId,
+      storeId: session.storeId,
+      tableId: session.tableId,
+      tableSessionId: session._id,
+      orderNumber: await generateManualOrderNumber(ctx, session.storeId, now),
+      status: "served",
+      subtotal: { amount: lineTotal, currency: "PHP" },
+      total: { amount: lineTotal, currency: "PHP" },
+      paymentStatus: "unpaid",
+      customerNotes: trimOptional(args.notes),
+      submittedAt: now,
+      servedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await ctx.db.insert("orderItems", {
+      merchantId: session.merchantId,
+      storeId: session.storeId,
+      orderId,
+      tableSessionId: session._id,
+      snapshot: {
+        menuItemId: item._id,
+        name: item.name,
+        sku: item.sku,
+        basePrice: item.price.amount,
+        quantity: args.quantity,
+        selectedModifiers: [],
+        specialInstructions: trimOptional(args.notes),
+        lineTotal,
+      },
+      status: "served",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await ctx.db.insert("activityLogs", {
+      merchantId: session.merchantId,
+      storeId: session.storeId,
+      actorUserId: staffMember.userId,
+      activityType: "manual_item_added",
+      summary: `Menu item "${item.name}" added by cashier.`,
+      metadata: { orderId, menuItemId: item._id },
+      createdAt: now,
+    });
+
+    return orderId;
+  },
+});
+
 export const addManualItem = mutation({
   args: {
     tableSessionId: v.id("tableSessions"),

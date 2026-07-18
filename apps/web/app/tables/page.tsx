@@ -524,7 +524,6 @@ function BulkPrintSheet({ store, tables }: { store: Store; tables: DiningTable[]
             className="mx-auto mt-3 size-56"
           />
           <p className="mt-3 text-xs font-semibold">SCAN TO ORDER</p>
-          <p className="mt-1 text-[10px] leading-tight break-all">{table.qrUrl}</p>
         </div>
       ))}
     </section>

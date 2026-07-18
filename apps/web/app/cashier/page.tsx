@@ -5,6 +5,7 @@ import {
   BanknoteIcon,
   CreditCardIcon,
   DoorClosedIcon,
+  SearchIcon,
   PlusIcon,
   PrinterIcon,
   ReceiptTextIcon,
@@ -52,6 +53,14 @@ type Bill = {
   paid: { amount: number; currency: "PHP" };
   balance: { amount: number; currency: "PHP" };
 };
+type CashierMenuItem = {
+  _id: Id<"menuItems">;
+  name: string;
+  sku?: string;
+  price: { amount: number; currency: "PHP" };
+  categoryName: string;
+  preparationTimeMinutes?: number;
+};
 type PaymentMethod = "cash" | "gcash" | "maya" | "card";
 
 const paymentMethods: { value: PaymentMethod; label: string; icon: React.ReactNode }[] = [
@@ -89,11 +98,16 @@ export default function CashierPage() {
     api.scan2order.cashier.bill,
     selectedSessionId ? { tableSessionId: selectedSessionId } : "skip",
   ) as Bill | null | undefined;
+  const menuItems = useQuery(
+    api.scan2order.cashier.menuItems,
+    selectedStoreId ? { storeId: selectedStoreId } : "skip",
+  ) as CashierMenuItem[] | undefined;
 
   const selectedTable = useMemo(
     () => floor?.find((entry) => entry.session?._id === selectedSessionId) ?? null,
     [floor, selectedSessionId],
   );
+  const selectedStoreName = stores?.find((store) => store._id === selectedStoreId)?.name ?? "Store";
 
   return (
     <SidebarProvider>
@@ -146,9 +160,11 @@ export default function CashierPage() {
                     </div>
                   </div>
                   <BillPanel
+                    storeName={selectedStoreName}
                     tableName={selectedTable?.table.name}
                     sessionId={selectedSessionId}
                     bill={bill}
+                    menuItems={menuItems ?? []}
                     onClosed={() => setSelectedSessionId(null)}
                   />
                 </section>
@@ -280,22 +296,31 @@ function TableTile({
 }
 
 function BillPanel({
+  storeName,
   tableName,
   sessionId,
   bill,
+  menuItems,
   onClosed,
 }: {
+  storeName: string;
   tableName?: string;
   sessionId: Id<"tableSessions"> | null;
   bill: Bill | null | undefined;
+  menuItems: CashierMenuItem[];
   onClosed: () => void;
 }) {
+  const addMenuItem = useMutation(api.scan2order.cashier.addMenuItem);
   const addManualItem = useMutation(api.scan2order.cashier.addManualItem);
   const receivePayment = useMutation(api.scan2order.cashier.receivePayment);
   const closeTable = useMutation(api.scan2order.cashier.closeTable);
   const [manualName, setManualName] = useState("");
   const [manualPrice, setManualPrice] = useState("");
   const [manualQuantity, setManualQuantity] = useState("1");
+  const [menuSearch, setMenuSearch] = useState("");
+  const [selectedMenuItemId, setSelectedMenuItemId] = useState<Id<"menuItems"> | null>(null);
+  const [menuQuantity, setMenuQuantity] = useState("1");
+  const [itemNotes, setItemNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
   const [paymentAmount, setPaymentAmount] = useState("");
   const [referenceNumber, setReferenceNumber] = useState("");
@@ -307,6 +332,45 @@ function BillPanel({
       setPaymentAmount(bill.balance.amount.toFixed(2));
     }
   }, [bill?.balance]);
+
+  const selectedMenuItem = menuItems.find((item) => item._id === selectedMenuItemId) ?? null;
+  const filteredMenuItems = menuItems
+    .filter((item) => {
+      const query = menuSearch.trim().toLowerCase();
+      if (!query) return true;
+      return [item.name, item.sku, item.categoryName].some((value) =>
+        value?.toLowerCase().includes(query),
+      );
+    })
+    .slice(0, 8);
+
+  async function handleMenuItem() {
+    if (!sessionId || !selectedMenuItem) return;
+    const quantity = Number(menuQuantity);
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      toast.error("Enter a valid quantity.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await addMenuItem({
+        tableSessionId: sessionId,
+        menuItemId: selectedMenuItem._id,
+        quantity,
+        notes: itemNotes || undefined,
+      });
+      setSelectedMenuItemId(null);
+      setMenuSearch("");
+      setMenuQuantity("1");
+      setItemNotes("");
+      toast.success("Menu item added.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to add menu item.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   async function handleManualItem() {
     if (!sessionId) return;
@@ -503,7 +567,90 @@ function BillPanel({
 
           <TabsContent value="item" className="space-y-3 rounded-md border p-3">
             <div className="grid gap-2">
-              <Label htmlFor="manual-name">Item</Label>
+              <Label htmlFor="menu-search">Search menu</Label>
+              <div className="relative">
+                <SearchIcon className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
+                <Input
+                  id="menu-search"
+                  value={menuSearch}
+                  onChange={(event) => setMenuSearch(event.target.value)}
+                  placeholder="Search menu item or SKU"
+                  className="pl-8"
+                />
+              </div>
+            </div>
+
+            <div className="max-h-64 space-y-2 overflow-y-auto">
+              {filteredMenuItems.map((item) => (
+                <button
+                  key={item._id}
+                  type="button"
+                  onClick={() => setSelectedMenuItemId(item._id)}
+                  className={cn(
+                    "grid w-full gap-1 rounded-md border p-2 text-left text-sm transition-colors hover:border-primary/60",
+                    selectedMenuItemId === item._id && "border-primary bg-primary/5",
+                  )}
+                >
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{item.name}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {item.categoryName}
+                        {item.sku ? ` · ${item.sku}` : ""}
+                      </span>
+                    </span>
+                    <span className="shrink-0 font-semibold">{formatMoney(item.price)}</span>
+                  </span>
+                </button>
+              ))}
+              {filteredMenuItems.length === 0 && (
+                <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">
+                  No available menu items found.
+                </p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-[7rem_1fr] gap-2">
+              <div className="grid gap-2">
+                <Label htmlFor="menu-quantity">Qty</Label>
+                <Input
+                  id="menu-quantity"
+                  inputMode="numeric"
+                  value={menuQuantity}
+                  onChange={(event) => setMenuQuantity(event.target.value)}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label>Selected</Label>
+                <div className="flex h-9 items-center rounded-md border px-3 text-sm">
+                  {selectedMenuItem ? (
+                    <span className="truncate">{selectedMenuItem.name}</span>
+                  ) : (
+                    <span className="text-muted-foreground">Choose item</span>
+                  )}
+                </div>
+              </div>
+            </div>
+            <Textarea
+              value={itemNotes}
+              onChange={(event) => setItemNotes(event.target.value)}
+              placeholder="Notes"
+              className="min-h-16"
+            />
+            <Button
+              type="button"
+              className="w-full gap-1.5"
+              disabled={isSubmitting || !selectedMenuItem}
+              onClick={handleMenuItem}
+            >
+              <PlusIcon className="size-4" />
+              Add menu item
+            </Button>
+
+            <Separator />
+
+            <div className="grid gap-2">
+              <Label htmlFor="manual-name">Custom item</Label>
               <Input
                 id="manual-name"
                 value={manualName}
@@ -551,7 +698,12 @@ function BillPanel({
           </TabsContent>
 
           <TabsContent value="receipt" className="rounded-md border p-3">
-            <ReceiptPreview tableName={tableName} bill={bill} onPrint={handlePrintReceipt} />
+            <ReceiptPreview
+              storeName={storeName}
+              tableName={tableName}
+              bill={bill}
+              onPrint={handlePrintReceipt}
+            />
           </TabsContent>
         </Tabs>
       </div>
@@ -605,10 +757,12 @@ function OrderBillCard({ order }: { order: Bill["orders"][number] }) {
 }
 
 function ReceiptPreview({
+  storeName,
   tableName,
   bill,
   onPrint,
 }: {
+  storeName: string;
   tableName?: string;
   bill: Bill;
   onPrint: () => void;
@@ -628,7 +782,8 @@ function ReceiptPreview({
 
       <div className="thermal-print-root space-y-3 rounded-sm border border-dashed p-3 font-mono text-xs print:border-none print:p-0">
         <div className="text-center">
-          <p className="font-semibold">Scan2Order Receipt</p>
+          <p className="font-semibold uppercase">{storeName}</p>
+          <p>Receipt</p>
           <p>{tableName ?? "Table bill"}</p>
           <p>{formatDateTime(Date.now())}</p>
         </div>
