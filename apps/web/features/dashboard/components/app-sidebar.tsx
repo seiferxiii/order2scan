@@ -1,16 +1,17 @@
 "use client";
 
 import {
-  BookOpenIcon,
-  BotIcon,
-  FrameIcon,
+  BarChart3Icon,
+  ChefHatIcon,
+  LayoutDashboardIcon,
   LifeBuoyIcon,
-  MapIcon,
-  PieChartIcon,
+  ReceiptTextIcon,
   SendIcon,
   Settings2Icon,
+  StoreIcon,
+  TablePropertiesIcon,
   TerminalIcon,
-  TerminalSquareIcon,
+  UtensilsIcon,
 } from "lucide-react";
 import { Link } from "next-view-transitions";
 import * as React from "react";
@@ -37,86 +38,55 @@ const data = {
   },
   navMain: [
     {
-      title: "Playground",
-      url: "#",
-      icon: <TerminalSquareIcon />,
+      title: "Dashboard",
+      url: "/dashboard",
+      icon: <LayoutDashboardIcon />,
       isActive: true,
+    },
+    {
+      title: "Kitchen",
+      url: "/kitchen",
+      icon: <ChefHatIcon />,
+    },
+    {
+      title: "Cashier",
+      url: "/cashier",
+      icon: <ReceiptTextIcon />,
+    },
+    {
+      title: "Operations",
+      url: "#",
+      icon: <StoreIcon />,
       items: [
         {
-          title: "History",
+          title: "Stores",
           url: "#",
         },
         {
-          title: "Starred",
+          title: "Tables",
           url: "#",
         },
         {
-          title: "Settings",
+          title: "Menu",
+          url: "#",
+        },
+        {
+          title: "Staff",
           url: "#",
         },
       ],
     },
     {
-      title: "Models",
+      title: "Reports",
       url: "#",
-      icon: <BotIcon />,
+      icon: <BarChart3Icon />,
       items: [
         {
-          title: "Genesis",
+          title: "Sales",
           url: "#",
         },
         {
-          title: "Explorer",
-          url: "#",
-        },
-        {
-          title: "Quantum",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Documentation",
-      url: "#",
-      icon: <BookOpenIcon />,
-      items: [
-        {
-          title: "Introduction",
-          url: "#",
-        },
-        {
-          title: "Get Started",
-          url: "#",
-        },
-        {
-          title: "Tutorials",
-          url: "#",
-        },
-        {
-          title: "Changelog",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Settings",
-      url: "#",
-      icon: <Settings2Icon />,
-      items: [
-        {
-          title: "General",
-          url: "#",
-        },
-        {
-          title: "Team",
-          url: "#",
-        },
-        {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
+          title: "Subscriptions",
           url: "#",
         },
       ],
@@ -136,19 +106,19 @@ const data = {
   ],
   projects: [
     {
-      name: "Design Engineering",
-      url: "#",
-      icon: <FrameIcon />,
+      name: "Customer ordering",
+      url: "/order",
+      icon: <UtensilsIcon />,
     },
     {
-      name: "Sales & Marketing",
+      name: "Table QR",
       url: "#",
-      icon: <PieChartIcon />,
+      icon: <TablePropertiesIcon />,
     },
     {
-      name: "Travel",
+      name: "Settings",
       url: "#",
-      icon: <MapIcon />,
+      icon: <Settings2Icon />,
     },
   ],
 };
@@ -165,8 +135,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   <TerminalIcon className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">Acme Inc</span>
-                  <span className="truncate text-xs">Enterprise</span>
+                  <span className="truncate font-medium">Scan2Order</span>
+                  <span className="truncate text-xs">Restaurant MVP</span>
                 </div>
               </Link>
             </SidebarMenuButton>

@@ -243,28 +243,28 @@ Acceptance criteria:
 
 ## 11. Kitchen Display System
 
-- [ ] Build kitchen display route.
-- [ ] Create realtime Kanban columns: Pending, Accepted, Preparing, Ready, Completed.
-- [ ] Show ticket order number, table, items, notes, and elapsed time.
+- [x] Build kitchen display route.
+- [x] Create realtime Kanban columns: Pending, Accepted, Preparing, Ready, Completed.
+- [x] Show ticket order number, table, items, notes, and elapsed time.
 - [x] Add Accept action.
 - [x] Add Preparing action.
 - [x] Add Ready action.
 - [x] Add Complete action.
 - [ ] Play sound notification on new order.
-- [ ] Add visual unread/new order state.
+- [x] Add visual unread/new order state.
 - [x] Filter kitchen display by store.
 
 Acceptance criteria:
 
 - [x] New orders appear without polling or page refresh.
 - [x] Kitchen actions update customer and cashier views in realtime.
-- [ ] Elapsed time continues to update while ticket is active.
+- [x] Elapsed time continues to update while ticket is active.
 
 ---
 
 ## 12. Cashier Dashboard
 
-- [ ] Build cashier floor/table view.
+- [x] Build cashier floor/table view.
 - [x] Show table status, running bill, and order count.
 - [x] View table bill.
 - [x] Add manual items.

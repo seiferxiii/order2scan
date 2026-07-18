@@ -164,7 +164,7 @@ export const listActiveForStore = query({
       storeId: store._id,
     });
 
-    const activeStatuses = ["submitted", "accepted", "preparing", "ready"] as const;
+    const activeStatuses = ["submitted", "accepted", "preparing", "ready", "served"] as const;
     const orders = [];
 
     for (const status of activeStatuses) {
