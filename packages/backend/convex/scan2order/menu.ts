@@ -36,6 +36,22 @@ export const listForManagement = query({
   },
 });
 
+export const generateImageUploadUrl = mutation({
+  args: {
+    storeId: v.id("stores"),
+  },
+  handler: async (ctx, args) => {
+    const store = await requireActiveStore(ctx, args.storeId);
+    await requireMerchantStaff(ctx, {
+      merchantId: store.merchantId,
+      permission: permissions.menuManage,
+      storeId: store._id,
+    });
+
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
 export const publicMenu = query({
   args: {
     storeSlug: v.string(),
@@ -593,29 +609,53 @@ async function readStoreMenu(ctx: QueryCtx, storeId: Id<"stores">, publicOnly: b
     ? modifierOptions.filter((option) => option.availability === "available")
     : modifierOptions;
 
-  return visibleCategories
-    .sort((left, right) => left.sortOrder - right.sortOrder)
-    .map((category) => ({
-      ...category,
-      items: visibleItems
-        .filter((item) => item.categoryId === category._id)
-        .sort((left, right) => left.sortOrder - right.sortOrder)
-        .map((item) => ({
-          ...item,
-          variants: visibleVariants
-            .filter((variant) => variant.menuItemId === item._id)
-            .sort((left, right) => left.sortOrder - right.sortOrder),
-          modifierGroups: modifierGroups
-            .filter((group) => group.menuItemId === undefined || group.menuItemId === item._id)
+  const menu = await Promise.all(
+    visibleCategories
+      .sort((left, right) => left.sortOrder - right.sortOrder)
+      .map(async (category) => ({
+        ...category,
+        items: await Promise.all(
+          visibleItems
+            .filter((item) => item.categoryId === category._id)
             .sort((left, right) => left.sortOrder - right.sortOrder)
-            .map((group) => ({
-              ...group,
-              options: visibleOptions
-                .filter((option) => option.modifierGroupId === group._id)
+            .map(async (item) => ({
+              ...item,
+              image: await resolveImage(ctx, item.image),
+              variants: visibleVariants
+                .filter((variant) => variant.menuItemId === item._id)
                 .sort((left, right) => left.sortOrder - right.sortOrder),
+              modifierGroups: modifierGroups
+                .filter((group) => group.menuItemId === undefined || group.menuItemId === item._id)
+                .sort((left, right) => left.sortOrder - right.sortOrder)
+                .map((group) => ({
+                  ...group,
+                  options: visibleOptions
+                    .filter((option) => option.modifierGroupId === group._id)
+                    .sort((left, right) => left.sortOrder - right.sortOrder),
+                })),
             })),
-        })),
-    }));
+        ),
+      })),
+  );
+
+  return menu;
+}
+
+async function resolveImage(ctx: QueryCtx, image: Doc<"menuItems">["image"]) {
+  if (!image) {
+    return undefined;
+  }
+
+  if (!image.storageId) {
+    return image;
+  }
+
+  const url = await ctx.storage.getUrl(image.storageId);
+
+  return {
+    ...image,
+    url: url ?? image.url,
+  };
 }
 
 async function validateRequiredModifierGroups(

@@ -5,6 +5,7 @@ import {
   ChefHatIcon,
   LayoutDashboardIcon,
   LifeBuoyIcon,
+  ShieldCheckIcon,
   ReceiptTextIcon,
   SendIcon,
   Settings2Icon,
@@ -68,28 +69,33 @@ const data = {
         },
         {
           title: "Menu",
-          url: "#",
+          url: "/menu",
         },
         {
           title: "Staff",
-          url: "#",
+          url: "/staff",
         },
       ],
     },
     {
       title: "Reports",
-      url: "#",
+      url: "/reports",
       icon: <BarChart3Icon />,
       items: [
         {
           title: "Sales",
-          url: "#",
+          url: "/reports",
         },
         {
           title: "Subscriptions",
-          url: "#",
+          url: "/subscriptions",
         },
       ],
+    },
+    {
+      title: "Platform admin",
+      url: "/platform",
+      icon: <ShieldCheckIcon />,
     },
   ],
   navSecondary: [

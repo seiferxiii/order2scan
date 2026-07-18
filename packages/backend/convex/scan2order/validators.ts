@@ -108,7 +108,7 @@ export const money = v.object({
 });
 
 export const imageRef = v.object({
-  storageId: v.optional(v.string()),
+  storageId: v.optional(v.id("_storage")),
   url: v.optional(v.string()),
   alt: v.optional(v.string()),
 });

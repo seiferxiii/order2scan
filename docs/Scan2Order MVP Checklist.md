@@ -116,8 +116,8 @@ Acceptance criteria:
 
 ## 5. Staff Management
 
-- [ ] Build staff list screen.
-- [ ] Build invite staff flow.
+- [x] Build staff list screen.
+- [x] Build invite staff flow.
 - [x] Assign staff role and store access.
 - [x] Edit staff role and status.
 - [x] Disable staff access.
@@ -168,7 +168,7 @@ Acceptance criteria:
 - [x] Build modifier option management.
 - [x] Support modifier rules such as required, optional, min selections, and max selections.
 - [x] Validate prices and option selection rules server-side.
-- [ ] Add image upload or image URL handling based on chosen storage approach.
+- [x] Add Convex Storage image upload for menu items.
 
 Acceptance criteria:
 
@@ -299,7 +299,7 @@ Acceptance criteria:
 - [x] Build average kitchen preparation time metric.
 - [x] Build average order completion time metric.
 - [x] Generate reports in background jobs instead of calculating them on page load.
-- [ ] Add CSV export.
+- [x] Add CSV export.
 - [ ] Add Excel export.
 - [ ] Add PDF export.
 - [x] Scope reports by merchant and store.
