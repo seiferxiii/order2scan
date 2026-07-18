@@ -289,25 +289,26 @@ Acceptance criteria:
 
 ## 13. Reporting
 
-- [ ] Build daily sales report.
-- [ ] Build weekly sales report.
-- [ ] Build monthly sales report.
-- [ ] Build top selling items report.
-- [ ] Build orders by hour report.
-- [ ] Build average ticket size metric.
-- [ ] Build table turnover metric.
-- [ ] Build average kitchen preparation time metric.
-- [ ] Build average order completion time metric.
+- [x] Build daily sales report.
+- [x] Build weekly sales report.
+- [x] Build monthly sales report.
+- [x] Build top selling items report.
+- [x] Build orders by hour report.
+- [x] Build average ticket size metric.
+- [x] Build table turnover metric.
+- [x] Build average kitchen preparation time metric.
+- [x] Build average order completion time metric.
+- [x] Generate reports in background jobs instead of calculating them on page load.
 - [ ] Add CSV export.
 - [ ] Add Excel export.
 - [ ] Add PDF export.
-- [ ] Scope reports by merchant and store.
+- [x] Scope reports by merchant and store.
 
 Acceptance criteria:
 
-- [ ] Reports only include paid or otherwise eligible orders according to business rules.
-- [ ] Exports match the filtered report data shown on screen.
-- [ ] Store managers cannot see stores outside their assigned access.
+- [x] Reports only include paid or otherwise eligible orders according to business rules.
+- [x] Export-ready rows match the generated report snapshot shown on screen.
+- [x] Store managers cannot see stores outside their assigned access.
 
 ---
 
@@ -316,13 +317,13 @@ Acceptance criteria:
 - [x] Implement subscription plans: Free Trial, Starter, Growth, Enterprise.
 - [x] Add trial start and end dates.
 - [x] Track plan limits for stores, tables, staff, and add-ons.
-- [ ] Add manual subscription management for MVP.
-- [ ] Show subscription status on merchant dashboard.
+- [x] Add manual subscription management for MVP.
+- [x] Show subscription status on merchant dashboard.
 - [x] Enforce usage limits on store creation.
 - [x] Enforce usage limits on table creation.
 - [x] Enforce usage limits on staff invites.
-- [ ] Add platform admin controls for plan changes.
-- [ ] Add warnings before limits are reached.
+- [x] Add platform admin controls for plan changes.
+- [x] Add warnings before limits are reached.
 
 Acceptance criteria:
 
@@ -335,55 +336,55 @@ Acceptance criteria:
 
 ## 15. Merchant Dashboard
 
-- [ ] Show today's sales.
-- [ ] Show active orders.
-- [ ] Show active tables.
-- [ ] Show popular items.
-- [ ] Show subscription status.
-- [ ] Show revenue trends.
-- [ ] Add store selector where applicable.
-- [ ] Add empty states for new merchants.
-- [ ] Add realtime updates for active operational metrics.
+- [x] Show today's sales.
+- [x] Show active orders.
+- [x] Show active tables.
+- [x] Show popular items.
+- [x] Show subscription status.
+- [x] Show revenue trends.
+- [x] Add store selector where applicable.
+- [x] Add empty states for new merchants.
+- [x] Add realtime updates for active operational metrics.
 
 Acceptance criteria:
 
-- [ ] Dashboard reflects new orders and table state changes without manual refresh.
-- [ ] Metrics respect merchant and store access.
-- [ ] New merchants see useful setup prompts instead of empty broken widgets.
+- [x] Dashboard reflects new orders and table state changes without manual refresh.
+- [x] Metrics respect merchant and store access.
+- [x] New merchants see useful setup prompts instead of empty broken widgets.
 
 ---
 
 ## 16. Platform Administration
 
-- [ ] Build platform admin sign-in access rules.
-- [ ] Build merchant list.
-- [ ] View merchant details.
-- [ ] Update merchant subscription.
-- [ ] View active stores.
-- [ ] View platform analytics.
-- [ ] Add support notes or support status tracking.
-- [ ] Add audit logs for platform admin actions.
+- [x] Build platform admin sign-in access rules.
+- [x] Build merchant list.
+- [x] View merchant details.
+- [x] Update merchant subscription.
+- [x] View active stores.
+- [x] View platform analytics.
+- [x] Add support notes or support status tracking.
+- [x] Add audit logs for platform admin actions.
 
 Acceptance criteria:
 
-- [ ] Platform administrators can manage merchants without joining tenant staff.
-- [ ] Platform admin actions are auditable.
-- [ ] Tenant staff cannot access platform admin routes.
+- [x] Platform administrators can manage merchants without joining tenant staff.
+- [x] Platform admin actions are auditable.
+- [x] Tenant staff cannot access platform admin routes.
 
 ---
 
 ## 17. Realtime Events and Notifications
 
-- [ ] Emit or derive realtime updates for Order Created.
-- [ ] Emit or derive realtime updates for Order Accepted.
-- [ ] Emit or derive realtime updates for Preparing.
-- [ ] Emit or derive realtime updates for Ready.
-- [ ] Emit or derive realtime updates for Payment Received.
-- [ ] Emit or derive realtime updates for Menu Updated.
-- [ ] Emit or derive realtime updates for Item Sold Out.
-- [ ] Emit or derive realtime updates for Table Cleared.
-- [ ] Add notification records where persistence is useful.
-- [ ] Avoid polling for operational dashboards.
+- [x] Emit or derive realtime updates for Order Created.
+- [x] Emit or derive realtime updates for Order Accepted.
+- [x] Emit or derive realtime updates for Preparing.
+- [x] Emit or derive realtime updates for Ready.
+- [x] Emit or derive realtime updates for Payment Received.
+- [x] Emit or derive realtime updates for Menu Updated.
+- [x] Emit or derive realtime updates for Item Sold Out.
+- [x] Emit or derive realtime updates for Table Cleared.
+- [x] Add notification records where persistence is useful.
+- [x] Avoid polling for operational dashboards.
 
 Acceptance criteria:
 

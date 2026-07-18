@@ -132,6 +132,7 @@ export const tableSessions = defineTable({
 })
   .index("by_merchant", ["merchantId"])
   .index("by_store", ["storeId"])
+  .index("by_store_closed_at", ["storeId", "closedAt"])
   .index("by_table_status", ["tableId", "status"])
   .index("by_session_token_hash", ["sessionTokenHash"])
   .index("by_expires_at", ["expiresAt"]);
@@ -246,6 +247,7 @@ export const orders = defineTable({
 })
   .index("by_merchant", ["merchantId"])
   .index("by_store", ["storeId"])
+  .index("by_store_created_at", ["storeId", "createdAt"])
   .index("by_store_status", ["storeId", "status"])
   .index("by_session", ["tableSessionId"])
   .index("by_order_number", ["orderNumber"])
@@ -288,6 +290,46 @@ export const payments = defineTable({
   .index("by_session", ["tableSessionId"])
   .index("by_status", ["status"])
   .index("by_created_at", ["createdAt"]);
+
+export const reportJobs = defineTable({
+  merchantId: v.id("merchants"),
+  storeId: v.optional(v.id("stores")),
+  requestedByUserId: v.id("users"),
+  status: v.union(
+    v.literal("queued"),
+    v.literal("running"),
+    v.literal("completed"),
+    v.literal("failed"),
+  ),
+  startAt: v.number(),
+  endAt: v.number(),
+  phase: v.union(v.literal("orders"), v.literal("sessions"), v.literal("completed")),
+  storeIds: v.array(v.id("stores")),
+  storeIndex: v.number(),
+  cursor: v.optional(v.string()),
+  processedOrders: v.number(),
+  processedSessions: v.number(),
+  aggregates: v.any(),
+  error: v.optional(v.string()),
+  createdAt: v.number(),
+  updatedAt: v.number(),
+  completedAt: v.optional(v.number()),
+})
+  .index("by_merchant", ["merchantId"])
+  .index("by_merchant_status", ["merchantId", "status"])
+  .index("by_requested_by", ["requestedByUserId"]);
+
+export const reportResults = defineTable({
+  reportJobId: v.id("reportJobs"),
+  merchantId: v.id("merchants"),
+  storeId: v.optional(v.id("stores")),
+  startAt: v.number(),
+  endAt: v.number(),
+  generatedAt: v.number(),
+  result: v.any(),
+})
+  .index("by_job", ["reportJobId"])
+  .index("by_merchant_generated_at", ["merchantId", "generatedAt"]);
 
 export const subscriptions = defineTable({
   merchantId: v.id("merchants"),
@@ -391,6 +433,8 @@ export const scan2orderTables = {
   orders,
   orderItems,
   payments,
+  reportJobs,
+  reportResults,
   subscriptions,
   auditLogs,
   activityLogs,

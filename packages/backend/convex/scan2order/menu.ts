@@ -231,6 +231,18 @@ export const updateMenuItem = mutation({
       summary: `Menu item "${args.name?.trim() ?? item.name}" updated.`,
       resourceId: item._id,
     });
+
+    if (args.availability === "sold_out") {
+      await ctx.db.insert("notifications", {
+        merchantId: item.merchantId,
+        storeId: item.storeId,
+        type: "item_sold_out",
+        title: "Item sold out",
+        body: `${args.name?.trim() ?? item.name} was marked sold out.`,
+        metadata: { menuItemId: item._id },
+        createdAt: Date.now(),
+      });
+    }
   },
 });
 
