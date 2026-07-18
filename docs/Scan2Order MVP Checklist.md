@@ -250,7 +250,7 @@ Acceptance criteria:
 - [x] Add Preparing action.
 - [x] Add Ready action.
 - [x] Add Complete action.
-- [ ] Play sound notification on new order.
+- [x] Play sound notification on new order.
 - [x] Add visual unread/new order state.
 - [x] Filter kitchen display by store.
 
@@ -389,7 +389,7 @@ Acceptance criteria:
 Acceptance criteria:
 
 - [x] Kitchen, cashier, merchant dashboard, and customer status screens update through Convex realtime data.
-- [ ] Staff can distinguish new orders from already-seen orders.
+- [x] Staff can distinguish new orders from already-seen orders.
 
 ---
 

@@ -10,9 +10,11 @@ import {
   PlayIcon,
   ShieldCheckIcon,
   StoreIcon,
+  Volume2Icon,
+  VolumeXIcon,
 } from "lucide-react";
 import { Link } from "next-view-transitions";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { AppSidebar } from "@/features/dashboard/components/app-sidebar";
@@ -103,6 +105,9 @@ export default function KitchenPage() {
   const [busyOrderId, setBusyOrderId] = useState<Id<"orders"> | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [seenOrderIds, setSeenOrderIds] = useState<Set<string>>(new Set());
+  const [seenStoreId, setSeenStoreId] = useState<string | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const previousNewOrderIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -111,28 +116,60 @@ export default function KitchenPage() {
 
   const activeOrders = orders ?? [];
   const newOrderIds = useMemo(() => {
-    if (!orders) return new Set<string>();
+    if (!orders || seenStoreId !== selectedStoreId) return new Set<string>();
     return new Set(
       orders.filter((order) => !seenOrderIds.has(order._id)).map((order) => order._id),
     );
-  }, [orders, seenOrderIds]);
+  }, [orders, seenOrderIds, seenStoreId, selectedStoreId]);
 
   useEffect(() => {
-    if (!orders?.length) return;
-    const timeout = window.setTimeout(() => {
-      setSeenOrderIds((current) => {
-        const next = new Set(current);
-        for (const order of orders) next.add(order._id);
-        return next;
-      });
-    }, 2500);
-    return () => window.clearTimeout(timeout);
-  }, [orders]);
+    if (!selectedStoreId) return;
+    const stored = window.localStorage.getItem(seenOrdersStorageKey(selectedStoreId));
+    setSeenOrderIds(new Set(stored ? JSON.parse(stored) : []));
+    setSeenStoreId(selectedStoreId);
+    previousNewOrderIdsRef.current = new Set();
+  }, [selectedStoreId]);
+
+  useEffect(() => {
+    if (!orders || !selectedStoreId || seenStoreId !== selectedStoreId) return;
+
+    const currentNewOrderIds = new Set(newOrderIds);
+    const incomingOrderIds = [...currentNewOrderIds].filter(
+      (orderId) => !previousNewOrderIdsRef.current.has(orderId),
+    );
+    previousNewOrderIdsRef.current = currentNewOrderIds;
+
+    if (incomingOrderIds.length > 0 && soundEnabled) {
+      playNewOrderTone();
+    }
+  }, [orders, selectedStoreId, seenStoreId, newOrderIds, soundEnabled]);
+
+  function markOrdersSeen(orderIds: Id<"orders">[]) {
+    if (!selectedStoreId) return;
+
+    setSeenOrderIds((current) => {
+      const next = new Set(current);
+      for (const orderId of orderIds) next.add(orderId);
+      window.localStorage.setItem(seenOrdersStorageKey(selectedStoreId), JSON.stringify([...next]));
+      return next;
+    });
+  }
+
+  function handleSoundToggle() {
+    setSoundEnabled((enabled) => {
+      const next = !enabled;
+      if (next) {
+        playNewOrderTone();
+      }
+      return next;
+    });
+  }
 
   async function handleTransition(
     orderId: Id<"orders">,
     status: "accepted" | "preparing" | "ready" | "served",
   ) {
+    markOrdersSeen([orderId]);
     setBusyOrderId(orderId);
     try {
       await transition({ orderId, status });
@@ -164,6 +201,8 @@ export default function KitchenPage() {
                 selectedStoreId={selectedStoreId}
                 onStoreChange={setSelectedStoreId}
                 orderCount={activeOrders.length}
+                soundEnabled={soundEnabled}
+                onSoundToggle={handleSoundToggle}
               />
               {!stores || !orders ? (
                 <KitchenSkeleton />
@@ -203,6 +242,7 @@ export default function KitchenPage() {
                               isNew={newOrderIds.has(order._id)}
                               next={column.next}
                               isBusy={busyOrderId === order._id}
+                              onMarkSeen={markOrdersSeen}
                               onTransition={handleTransition}
                             />
                           ))}
@@ -246,11 +286,15 @@ function KitchenHeader({
   selectedStoreId,
   onStoreChange,
   orderCount,
+  soundEnabled,
+  onSoundToggle,
 }: {
   stores: Store[] | undefined;
   selectedStoreId: Id<"stores"> | null;
   onStoreChange: (storeId: Id<"stores">) => void;
   orderCount: number;
+  soundEnabled: boolean;
+  onSoundToggle: () => void;
 }) {
   return (
     <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -267,19 +311,31 @@ function KitchenHeader({
           Accept, prepare, and complete QR orders as they arrive from tables.
         </p>
       </div>
-      <select
-        value={selectedStoreId ?? ""}
-        onChange={(event) => onStoreChange(event.target.value as Id<"stores">)}
-        className="h-9 rounded-md border bg-background px-3 text-sm"
-        aria-label="Select store"
-        disabled={!stores?.length}
-      >
-        {stores?.map((store) => (
-          <option key={store._id} value={store._id}>
-            {store.name}
-          </option>
-        ))}
-      </select>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant={soundEnabled ? "default" : "outline"}
+          size="sm"
+          className="gap-1.5"
+          onClick={onSoundToggle}
+        >
+          {soundEnabled ? <Volume2Icon className="size-4" /> : <VolumeXIcon className="size-4" />}
+          {soundEnabled ? "Sound on" : "Sound off"}
+        </Button>
+        <select
+          value={selectedStoreId ?? ""}
+          onChange={(event) => onStoreChange(event.target.value as Id<"stores">)}
+          className="h-9 rounded-md border bg-background px-3 text-sm"
+          aria-label="Select store"
+          disabled={!stores?.length}
+        >
+          {stores?.map((store) => (
+            <option key={store._id} value={store._id}>
+              {store.name}
+            </option>
+          ))}
+        </select>
+      </div>
     </section>
   );
 }
@@ -290,6 +346,7 @@ function KitchenTicket({
   isNew,
   next,
   isBusy,
+  onMarkSeen,
   onTransition,
 }: {
   order: KitchenOrder;
@@ -297,6 +354,7 @@ function KitchenTicket({
   isNew: boolean;
   next?: { status: "accepted" | "preparing" | "ready" | "served"; label: string };
   isBusy: boolean;
+  onMarkSeen: (orderIds: Id<"orders">[]) => void;
   onTransition: (
     orderId: Id<"orders">,
     status: "accepted" | "preparing" | "ready" | "served",
@@ -359,15 +417,22 @@ function KitchenTicket({
         <p className="mt-3 rounded-md border px-2 py-1.5 text-xs">{order.customerNotes}</p>
       )}
       {next && (
-        <Button
-          type="button"
-          className="mt-3 w-full gap-1.5"
-          disabled={isBusy}
-          onClick={() => onTransition(order._id, next.status)}
-        >
-          <CheckCircle2Icon className="size-4" />
-          {next.label}
-        </Button>
+        <div className="mt-3 grid gap-2 sm:grid-cols-[auto_1fr]">
+          {isNew && (
+            <Button type="button" variant="outline" onClick={() => onMarkSeen([order._id])}>
+              Mark seen
+            </Button>
+          )}
+          <Button
+            type="button"
+            className="gap-1.5"
+            disabled={isBusy}
+            onClick={() => onTransition(order._id, next.status)}
+          >
+            <CheckCircle2Icon className="size-4" />
+            {next.label}
+          </Button>
+        </div>
       )}
     </article>
   );
@@ -431,4 +496,34 @@ function formatElapsed(milliseconds: number) {
 
 function formatStatus(status: string) {
   return status.charAt(0).toUpperCase() + status.slice(1).replaceAll("_", " ");
+}
+
+function seenOrdersStorageKey(storeId: Id<"stores">) {
+  return `scan2order:kitchen:seen-orders:${storeId}`;
+}
+
+function playNewOrderTone() {
+  const audioWindow = window as Window & {
+    webkitAudioContext?: typeof globalThis.AudioContext;
+  };
+  const AudioContextCtor = globalThis.AudioContext || audioWindow.webkitAudioContext;
+
+  if (!AudioContextCtor) return;
+
+  const audio = new AudioContextCtor();
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(880, audio.currentTime);
+  oscillator.frequency.setValueAtTime(660, audio.currentTime + 0.12);
+  gain.gain.setValueAtTime(0.001, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.18, audio.currentTime + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.32);
+
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+  oscillator.start();
+  oscillator.stop(audio.currentTime + 0.34);
+  oscillator.addEventListener("ended", () => void audio.close());
 }
