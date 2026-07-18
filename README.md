@@ -1,126 +1,181 @@
-# Turbo-Next-Convex Template
+# Scan2Order
 
-### Package Manager: `yarn`
+Scan2Order is a multi-tenant QR ordering and restaurant operations platform for Philippine restaurants, cafes, food parks, milk tea shops, and karinderyas.
 
-## Use this template
+Customers scan a table QR code, browse the menu, add items to a cart, submit an order, and track order status without installing an app or creating an account. Restaurant staff use authenticated realtime dashboards for merchant setup, menu and table management, kitchen tickets, cashier workflows, reports, subscriptions, and platform administration.
+
+## Product Scope
+
+The MVP focuses on replacing handwritten table ordering with a lightweight Restaurant OS:
+
+- Public QR ordering at `/order?storeSlug={storeSlug}&tableToken={tableToken}`
+- Anonymous customer table sessions with secure table tokens
+- Staff-only authentication with Convex Auth
+- Role-based access for owner, manager, cashier, kitchen, and platform admin workflows
+- Merchant onboarding with first-store setup
+- Store, staff, table, QR code, and menu management
+- Realtime kitchen display system
+- Cashier floor, bill, manual item, payment, discount, and table close flows
+- Subscription plan limits for stores, tables, and staff
+- Reports and CSV exports
+- Seed/demo data for local development
+
+For product details, see [docs/Scan2Order PRD.md](docs/Scan2Order%20PRD.md) and [docs/Scan2Order MVP Checklist.md](docs/Scan2Order%20MVP%20Checklist.md).
+
+## Tech Stack
+
+- Monorepo: Turborepo
+- Package manager: Yarn 1
+- Frontend: Next.js, React, TypeScript
+- Backend: Convex
+- Auth: Convex Auth
+- UI: shared `@repo/ui` package with shadcn/Radix-style components
+- Tooling: oxlint, oxfmt, TypeScript
+
+## Repository Layout
+
+```text
+apps/web/                    Next.js application
+packages/backend/convex/      Convex schema, auth, and functions
+packages/backend/convex/scan2order/
+                              Scan2Order domain modules
+packages/ui/                  Shared UI components and styles
+packages/typescript-config/   Shared TypeScript configs
+docs/                         Product requirements and MVP checklist
+scripts/                      Audits and deployment helpers
+```
+
+## Prerequisites
+
+- Node.js 18 or newer
+- Yarn 1.22.x
+- Convex project/deployment
+- `portless` for the web dev server
+
+Install `portless` globally if it is not already available:
 
 ```bash
-npx create-turbo@latest --example https://github.com/nelwincatalogo/turbo-next-convex [project-name-here]
+npm install -g portless
 ```
 
-## With Convex Auth
-```
-npx create-turbo@latest --example https://github.com/nelwincatalogo/turbo-next-convex/tree/with-password-auth [project-name-here]
-```
+## Environment Variables
 
-## With Web3/Connect Wallet Auth
-```
-npx create-turbo@latest --example https://github.com/nelwincatalogo/turbo-next-convex/tree/with-web3-auth [project-name-here]
-```
+Create local environment files for the web app and Convex deployment.
 
-## Commands
+`apps/web/.env`
 
 ```bash
-# Run dev all apps
+NEXT_PUBLIC_CONVEX_URL=https://<your-convex-deployment>.convex.cloud
+```
+
+Coolify/production builds also expect:
+
+```bash
+NEXT_PUBLIC_CONVEX_URL=https://<your-convex-prod>.convex.cloud
+NEXT_PUBLIC_SITE_URL=https://app.yourdomain.com
+```
+
+Convex Auth uses `CONVEX_SITE_URL` in `packages/backend/convex/auth.config.ts`, so set it in the Convex deployment environment for the site domain that handles auth callbacks.
+
+## Local Development
+
+Install dependencies:
+
+```bash
+yarn install
+```
+
+Start the full monorepo dev environment:
+
+```bash
 yarn dev
+```
 
-# Run apps/web only
+Start only the web app:
+
+```bash
 yarn dev -F web
+```
 
-# Run build
+Start only Convex:
+
+```bash
+yarn workspace @repo/backend dev
+```
+
+Open the local web URL printed by `portless` or Next.js. The private staff routes require Convex Auth; the public customer ordering route expects a valid store slug and table token generated through table management or seed data.
+
+## Demo Data
+
+The backend includes a resettable demo dataset:
+
+```bash
+cd packages/backend
+npx convex run scan2order/seed:resetDemoData
+```
+
+The seed creates a demo merchant, store, tables, categories, menu items, orders, roles, permissions, and staff records. Demo staff emails are defined in `packages/backend/convex/scan2order/seed.ts`.
+
+## Main App Surfaces
+
+- `/` - product entry point
+- `/dashboard` - merchant overview
+- `/stores` - branch/store management
+- `/staff` - staff invitations, roles, and access
+- `/tables` - table lifecycle and QR generation
+- `/menu` - categories, menu items, variants, modifiers, and image upload
+- `/kitchen` - realtime kitchen display
+- `/cashier` - floor view, bills, manual items, payments, and table closing
+- `/reports` - report generation and CSV export
+- `/subscriptions` - merchant subscription management
+- `/platform` - platform administration
+- `/order` - public anonymous customer ordering
+- `/accept-invite` - staff invite acceptance
+- `/sign-in`, `/sign-up`, `/forgot-password` - staff auth flows
+
+## Verification
+
+Run the full project check:
+
+```bash
+yarn check
+```
+
+Individual checks are also available:
+
+```bash
+yarn lint
+yarn typecheck
 yarn build
-
-# Check types, lint, and format
-yarn lint:fix
+yarn rbac:audit
 ```
 
-## Current Shadcn Theme
+`yarn check` runs the RBAC audit, linting, type checking, and production build through Turborepo.
 
-https://ui.shadcn.com/create?preset=bImeAgi
+## Deployment
 
-## Add new package
+The repo includes Coolify-oriented deployment files:
 
-```bash
-# apps/web
-yarn workspace web add date-fns
+- `Dockerfile.coolify.next`
+- `docker-compose.coolify.yml`
+- `README_COOLIFY_SETUP.md`
 
-# packages/ui
-yarn workspace @repo/ui add date-fns
-```
+For Coolify, use Docker Compose, set the required public Convex/site variables, and point the web service domain to port `3000`.
 
-## Add new app
+## Convex Notes
 
-copy the content of `apps/web` to `apps/docs` and change the name of the app in `turbo.json` and `package.json`
+Scan2Order Convex code lives under `packages/backend/convex/scan2order`. Domain modules are split by workflow:
 
-OR
+- `schema.ts` - data model and indexes
+- `access.ts` - permissions and authorization helpers
+- `sessions.ts` - anonymous table sessions
+- `orders.ts` - order submission and lifecycle transitions
+- `cashier.ts` - billing and payment workflows
+- `menu.ts` - public menu and management mutations
+- `tables.ts` - table and QR management
+- `staff.ts` - invitations and role changes
+- `stores.ts` - branch management
+- `reports.ts` - report jobs and exports
+- `seed.ts` - demo data reset
 
-```bash
-# apps/docs
-yarn create next-app docs --typescript
-```
-
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library with shadcn components shared by both `web` and `docs` applications
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-
-turbo login
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-```
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-
-turbo link
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+Before changing Convex code, read `packages/backend/convex/_generated/ai/guidelines.md` if it exists in the workspace. Project instructions require following those generated Convex guidelines over generic Convex assumptions.
