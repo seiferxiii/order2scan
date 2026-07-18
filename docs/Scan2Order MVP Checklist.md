@@ -92,7 +92,7 @@ Acceptance criteria:
 
 - [ ] A new owner can create a merchant and first store without manual database work.
 - [ ] Duplicate slugs are rejected with a clear error.
-- [ ] Onboarding creates all required default records.
+- [x] Onboarding creates all required default records.
 
 ---
 
@@ -101,16 +101,16 @@ Acceptance criteria:
 - [ ] Build store list screen.
 - [ ] Build create store form.
 - [ ] Build edit store form.
-- [ ] Support store archive.
-- [ ] Capture store name, logo, address, contact number, and business hours.
-- [ ] Add branch limit checks based on subscription tier.
-- [ ] Hide archived stores from normal operational views.
+- [x] Support store archive.
+- [x] Capture store name, logo, address, contact number, and business hours.
+- [x] Add branch limit checks based on subscription tier.
+- [x] Hide archived stores from normal operational views.
 
 Acceptance criteria:
 
-- [ ] Owners and managers can create and edit stores.
-- [ ] Archived stores do not appear in customer QR flows.
-- [ ] Subscription limits prevent extra stores unless allowed.
+- [x] Owners and managers can create and edit stores.
+- [x] Archived stores do not appear in customer QR flows.
+- [x] Subscription limits prevent extra stores unless allowed.
 
 ---
 
@@ -118,40 +118,40 @@ Acceptance criteria:
 
 - [ ] Build staff list screen.
 - [ ] Build invite staff flow.
-- [ ] Assign staff role and store access.
-- [ ] Edit staff role and status.
-- [ ] Disable staff access.
-- [ ] Track staff activity in audit logs.
+- [x] Assign staff role and store access.
+- [x] Edit staff role and status.
+- [x] Disable staff access.
+- [x] Track staff activity in audit logs.
 - [ ] Add future-safe role placeholders for Waiter and Inventory without exposing them in MVP workflows.
 
 Acceptance criteria:
 
-- [ ] Owners can invite and disable staff.
+- [x] Owners can invite and disable staff.
 - [ ] Managers can manage allowed store staff if permitted.
-- [ ] Disabled staff cannot access private screens or backend operations.
+- [x] Disabled staff cannot access private screens or backend operations.
 
 ---
 
 ## 6. Table Management and QR Codes
 
 - [ ] Build table list by store.
-- [ ] Create table.
-- [ ] Rename table.
-- [ ] Disable table.
-- [ ] Archive table.
-- [ ] Generate cryptographically random table token.
-- [ ] Generate customer QR URL in the format `/s/{storeSlug}/t/{tableToken}`.
+- [x] Create table.
+- [x] Rename table.
+- [x] Disable table.
+- [x] Archive table.
+- [x] Generate cryptographically random table token.
+- [x] Generate customer QR URL in the format `/s/{storeSlug}/t/{tableToken}`.
 - [ ] Render QR code preview.
 - [ ] Add download QR as PNG.
 - [ ] Add download QR as PDF.
 - [ ] Add bulk print view for selected tables.
-- [ ] Add table statuses: Available, Occupied, Pending Payment, Disabled.
-- [ ] Add subscription table limit checks.
+- [x] Add table statuses: Available, Occupied, Pending Payment, Disabled.
+- [x] Add subscription table limit checks.
 
 Acceptance criteria:
 
-- [ ] QR URLs never expose database IDs.
-- [ ] Disabled and archived tables cannot start new customer sessions.
+- [x] QR URLs never expose database IDs.
+- [x] Disabled and archived tables cannot start new customer sessions.
 - [ ] A cashier can see live table status changes.
 
 ---
@@ -181,14 +181,14 @@ Acceptance criteria:
 ## 8. Anonymous Customer Sessions
 
 - [ ] Build public route for `/s/{storeSlug}/t/{tableToken}`.
-- [ ] Resolve merchant, store, and table from slug and token.
-- [ ] Create table session on first valid QR scan.
-- [ ] Resume active session on repeated scans.
-- [ ] Store session ID in a signed or otherwise secure client session mechanism.
-- [ ] Track `startedAt`, `lastActivityAt`, `expiresAt`, and `status`.
+- [x] Resolve merchant, store, and table from slug and token.
+- [x] Create table session on first valid QR scan.
+- [x] Resume active session on repeated scans.
+- [x] Store session ID in a signed or otherwise secure client session mechanism.
+- [x] Track `startedAt`, `lastActivityAt`, `expiresAt`, and `status`.
 - [ ] Automatically expire inactive sessions.
 - [ ] Close sessions after payment or table clear.
-- [ ] Add invalid QR, disabled table, archived store, and expired session states.
+- [x] Add invalid QR, disabled table, archived store, and expired session states.
 
 Acceptance criteria:
 
