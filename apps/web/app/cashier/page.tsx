@@ -6,6 +6,7 @@ import {
   CreditCardIcon,
   DoorClosedIcon,
   PlusIcon,
+  PrinterIcon,
   ReceiptTextIcon,
   SmartphoneIcon,
   StoreIcon,
@@ -43,7 +44,7 @@ type FloorTable = {
   orderCount: number;
 };
 type Bill = {
-  orders: Doc<"orders">[];
+  orders: Array<Doc<"orders"> & { items: Doc<"orderItems">[] }>;
   payments: Doc<"payments">[];
   total: { amount: number; currency: "PHP" };
   paid: { amount: number; currency: "PHP" };
@@ -367,6 +368,10 @@ function BillPanel({
     }
   }
 
+  function handlePrintReceipt() {
+    window.print();
+  }
+
   if (!sessionId) {
     return (
       <aside className="rounded-lg border border-dashed p-6 text-center">
@@ -441,6 +446,8 @@ function BillPanel({
             <strong>{formatMoney(bill.balance)}</strong>
           </div>
         </div>
+
+        <ReceiptPreview tableName={tableName} bill={bill} onPrint={handlePrintReceipt} />
 
         <div className="space-y-3">
           <h3 className="text-sm font-semibold">Manual item</h3>
@@ -551,6 +558,108 @@ function BillPanel({
   );
 }
 
+function ReceiptPreview({
+  tableName,
+  bill,
+  onPrint,
+}: {
+  tableName?: string;
+  bill: Bill;
+  onPrint: () => void;
+}) {
+  return (
+    <div className="rounded-md border bg-background p-3">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-semibold">Receipt</h3>
+          <p className="text-xs text-muted-foreground">Printable table bill</p>
+        </div>
+        <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={onPrint}>
+          <PrinterIcon className="size-4" />
+          Print
+        </Button>
+      </div>
+
+      <div className="space-y-3 rounded-sm border border-dashed p-3 font-mono text-xs print:border-none print:p-0">
+        <div className="text-center">
+          <p className="font-semibold">Scan2Order Receipt</p>
+          <p>{tableName ?? "Table bill"}</p>
+          <p>{formatDateTime(Date.now())}</p>
+        </div>
+
+        <Separator />
+
+        <div className="space-y-2">
+          {bill.orders
+            .filter((order) => order.status !== "cancelled")
+            .map((order) => (
+              <div key={order._id} className="space-y-1">
+                <div className="flex justify-between gap-3 font-semibold">
+                  <span>#{order.orderNumber}</span>
+                  <span>{formatMoney(order.total)}</span>
+                </div>
+                {order.items.map((item) => (
+                  <div key={item._id} className="pl-2 text-muted-foreground">
+                    <div className="flex justify-between gap-3">
+                      <span>
+                        {item.snapshot.quantity}x {item.snapshot.name}
+                      </span>
+                      <span>
+                        {formatMoney({ amount: item.snapshot.lineTotal, currency: "PHP" })}
+                      </span>
+                    </div>
+                    {item.snapshot.selectedVariant && <p>{item.snapshot.selectedVariant.name}</p>}
+                    {item.snapshot.selectedModifiers.length > 0 && (
+                      <p>
+                        {item.snapshot.selectedModifiers
+                          .map((modifier) => modifier.name)
+                          .join(", ")}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ))}
+        </div>
+
+        <Separator />
+
+        <div className="space-y-1">
+          <ReceiptLine label="Total" value={formatMoney(bill.total)} strong />
+          <ReceiptLine label="Paid" value={formatMoney(bill.paid)} />
+          <ReceiptLine label="Balance" value={formatMoney(bill.balance)} strong />
+        </div>
+
+        {bill.payments.length > 0 && (
+          <>
+            <Separator />
+            <div className="space-y-1">
+              {bill.payments
+                .filter((payment) => payment.status === "paid")
+                .map((payment) => (
+                  <ReceiptLine
+                    key={payment._id}
+                    label={formatStatus(payment.method)}
+                    value={formatMoney(payment.amount)}
+                  />
+                ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ReceiptLine({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className={cn("flex justify-between gap-3", strong && "font-semibold")}>
+      <span>{label}</span>
+      <span>{value}</span>
+    </div>
+  );
+}
+
 function SignedOutState() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center">
@@ -605,4 +714,12 @@ function formatMoney(money: { amount: number; currency: "PHP" }) {
 
 function formatStatus(status: string) {
   return status.charAt(0).toUpperCase() + status.slice(1).replaceAll("_", " ");
+}
+
+function formatDateTime(timestamp: number) {
+  return new Intl.DateTimeFormat("en-PH", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Manila",
+  }).format(new Date(timestamp));
 }

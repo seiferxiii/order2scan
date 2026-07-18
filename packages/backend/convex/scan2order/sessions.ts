@@ -22,19 +22,16 @@ export const resolveQr = query({
 
     return {
       merchant: {
-        id: resolved.merchant._id,
         name: resolved.merchant.name,
         slug: resolved.merchant.slug,
       },
       store: {
-        id: resolved.store._id,
         name: resolved.store.name,
         slug: resolved.store.slug,
         logo: resolved.store.logo,
         address: resolved.store.address,
       },
       table: {
-        id: resolved.table._id,
         name: resolved.table.name,
         status: resolved.table.status,
       },
@@ -55,15 +52,20 @@ export const startOrResume = mutation({
       throw new Error("Invalid QR code.");
     }
 
-    if (resolved.table.status === "disabled" || resolved.table.status === "archived") {
+    const now = Date.now();
+    let table = resolved.table;
+
+    if (table.status === "disabled" || table.status === "archived") {
       throw new Error("This table is not accepting orders.");
     }
 
-    if (resolved.table.status === "pending_payment") {
+    await expireInactiveTableSessions(ctx, table._id, now);
+    table = (await ctx.db.get(table._id)) ?? table;
+
+    if (table.status === "pending_payment") {
       throw new Error("This table is pending payment.");
     }
 
-    const now = Date.now();
     const timeoutMinutes = await getSessionTimeoutMinutes(
       ctx,
       resolved.merchant._id,
@@ -77,7 +79,7 @@ export const startOrResume = mutation({
         existingSession &&
         existingSession.merchantId === resolved.merchant._id &&
         existingSession.storeId === resolved.store._id &&
-        existingSession.tableId === resolved.table._id
+        existingSession.tableId === table._id
       ) {
         const expiresAt = now + timeoutMinutes * 60 * 1000;
         await ctx.db.patch(existingSession._id, {
@@ -101,7 +103,7 @@ export const startOrResume = mutation({
     const sessionId = await ctx.db.insert("tableSessions", {
       merchantId: resolved.merchant._id,
       storeId: resolved.store._id,
-      tableId: resolved.table._id,
+      tableId: table._id,
       sessionTokenHash,
       status: "active",
       startedAt: now,
@@ -109,8 +111,8 @@ export const startOrResume = mutation({
       expiresAt,
     });
 
-    if (resolved.table.status === "available") {
-      await ctx.db.patch(resolved.table._id, {
+    if (table.status === "available") {
+      await ctx.db.patch(table._id, {
         status: "occupied",
         updatedAt: now,
       });
@@ -150,17 +152,14 @@ export const getSession = query({
     return {
       session,
       merchant: {
-        id: merchant._id,
         name: merchant.name,
         slug: merchant.slug,
       },
       store: {
-        id: store._id,
         name: store.name,
         slug: store.slug,
       },
       table: {
-        id: table._id,
         name: table.name,
         status: table.status,
       },
@@ -275,6 +274,37 @@ async function closeSession(
   if (!activeSession) {
     await ctx.db.patch(session.tableId, {
       status: status === "expired" ? "available" : "pending_payment",
+      updatedAt: now,
+    });
+  }
+}
+
+async function expireInactiveTableSessions(ctx: MutationCtx, tableId: Id<"tables">, now: number) {
+  const activeSessions = await ctx.db
+    .query("tableSessions")
+    .withIndex("by_table_status", (q) => q.eq("tableId", tableId).eq("status", "active"))
+    .collect();
+
+  const expiredSessions = activeSessions.filter((session) => session.expiresAt <= now);
+
+  if (expiredSessions.length === 0) {
+    return;
+  }
+
+  for (const session of expiredSessions) {
+    await ctx.db.patch(session._id, {
+      status: "expired",
+      closedAt: now,
+      lastActivityAt: now,
+    });
+  }
+
+  const hasOpenActiveSession = activeSessions.some((session) => session.expiresAt > now);
+  const table = await ctx.db.get(tableId);
+
+  if (!hasOpenActiveSession && table?.status === "occupied") {
+    await ctx.db.patch(tableId, {
+      status: "available",
       updatedAt: now,
     });
   }

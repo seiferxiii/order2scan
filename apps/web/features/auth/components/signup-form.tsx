@@ -30,36 +30,131 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">Create your account</CardTitle>
-          <CardDescription>Enter your email below to create your account</CardDescription>
+          <CardTitle className="text-xl">Create your restaurant workspace</CardTitle>
+          <CardDescription>
+            Set up your owner account, merchant profile, and first store.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form noValidate onSubmit={onSubmit}>
             <FieldGroup>
-              <Field data-invalid={!!errors.fullName}>
-                <FieldLabel htmlFor="fullName">Full Name</FieldLabel>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field data-invalid={!!errors.fullName}>
+                  <FieldLabel htmlFor="fullName">Owner name</FieldLabel>
+                  <Input
+                    id="fullName"
+                    type="text"
+                    placeholder="Maria Santos"
+                    autoComplete="name"
+                    aria-invalid={!!errors.fullName}
+                    {...form.register("fullName")}
+                  />
+                  <FieldError errors={[errors.fullName]} />
+                </Field>
+
+                <Field data-invalid={!!errors.email}>
+                  <FieldLabel htmlFor="email">Email</FieldLabel>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="owner@example.com"
+                    autoComplete="email"
+                    aria-invalid={!!errors.email}
+                    {...form.register("email")}
+                  />
+                  <FieldError errors={[errors.email]} />
+                </Field>
+              </div>
+
+              <Field data-invalid={!!errors.contactNumber}>
+                <FieldLabel htmlFor="contactNumber">Owner contact number</FieldLabel>
                 <Input
-                  id="fullName"
-                  type="text"
-                  placeholder="John Doe"
-                  autoComplete="name"
-                  aria-invalid={!!errors.fullName}
-                  {...form.register("fullName")}
+                  id="contactNumber"
+                  type="tel"
+                  placeholder="+63 917 000 0000"
+                  autoComplete="tel"
+                  aria-invalid={!!errors.contactNumber}
+                  {...form.register("contactNumber")}
                 />
-                <FieldError errors={[errors.fullName]} />
+                <FieldError errors={[errors.contactNumber]} />
               </Field>
 
-              <Field data-invalid={!!errors.email}>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field data-invalid={!!errors.merchantName}>
+                  <FieldLabel htmlFor="merchantName">Merchant name</FieldLabel>
+                  <Input
+                    id="merchantName"
+                    type="text"
+                    placeholder="Santos Food Group"
+                    aria-invalid={!!errors.merchantName}
+                    {...form.register("merchantName")}
+                  />
+                  <FieldError errors={[errors.merchantName]} />
+                </Field>
+
+                <Field data-invalid={!!errors.merchantSlug}>
+                  <FieldLabel htmlFor="merchantSlug">Merchant slug</FieldLabel>
+                  <Input
+                    id="merchantSlug"
+                    type="text"
+                    placeholder="santos-food"
+                    aria-invalid={!!errors.merchantSlug}
+                    {...form.register("merchantSlug")}
+                  />
+                  <FieldError errors={[errors.merchantSlug]} />
+                </Field>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field data-invalid={!!errors.storeName}>
+                  <FieldLabel htmlFor="storeName">First store name</FieldLabel>
+                  <Input
+                    id="storeName"
+                    type="text"
+                    placeholder="Santos Cafe Makati"
+                    aria-invalid={!!errors.storeName}
+                    {...form.register("storeName")}
+                  />
+                  <FieldError errors={[errors.storeName]} />
+                </Field>
+
+                <Field data-invalid={!!errors.storeSlug}>
+                  <FieldLabel htmlFor="storeSlug">Store slug</FieldLabel>
+                  <Input
+                    id="storeSlug"
+                    type="text"
+                    placeholder="santos-cafe-makati"
+                    aria-invalid={!!errors.storeSlug}
+                    {...form.register("storeSlug")}
+                  />
+                  <FieldError errors={[errors.storeSlug]} />
+                </Field>
+              </div>
+
+              <Field data-invalid={!!errors.storeAddress}>
+                <FieldLabel htmlFor="storeAddress">Store address</FieldLabel>
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  autoComplete="email"
-                  aria-invalid={!!errors.email}
-                  {...form.register("email")}
+                  id="storeAddress"
+                  type="text"
+                  placeholder="123 Salcedo Street, Makati City"
+                  autoComplete="street-address"
+                  aria-invalid={!!errors.storeAddress}
+                  {...form.register("storeAddress")}
                 />
-                <FieldError errors={[errors.email]} />
+                <FieldError errors={[errors.storeAddress]} />
+              </Field>
+
+              <Field data-invalid={!!errors.storeContactNumber}>
+                <FieldLabel htmlFor="storeContactNumber">Store contact number</FieldLabel>
+                <Input
+                  id="storeContactNumber"
+                  type="tel"
+                  placeholder="+63 2 8123 4567"
+                  autoComplete="tel"
+                  aria-invalid={!!errors.storeContactNumber}
+                  {...form.register("storeContactNumber")}
+                />
+                <FieldError errors={[errors.storeContactNumber]} />
               </Field>
 
               <Field>
@@ -97,7 +192,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
 
               <Field>
                 <Button type="submit" disabled={isSubmitting}>
-                  Create Account
+                  Create workspace
                 </Button>
                 <FieldDescription className="text-center">
                   Already have an account? <Link href="/sign-in">Sign in</Link>

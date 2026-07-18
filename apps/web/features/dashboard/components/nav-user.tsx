@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuthActions } from "@convex-dev/auth/react";
 import {
   BadgeCheckIcon,
   BellIcon,
@@ -38,6 +39,12 @@ export function NavUser({
 }) {
   const { isMobile } = useSidebar();
   const router = useTransitionRouter();
+  const { signOut } = useAuthActions();
+
+  async function handleSignOut() {
+    await signOut();
+    router.replace("/sign-in");
+  }
 
   return (
     <SidebarMenu>
@@ -100,7 +107,7 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => router.replace("/sign-in")}>
+            <DropdownMenuItem onClick={handleSignOut}>
               <LogOutIcon />
               Log out
             </DropdownMenuItem>

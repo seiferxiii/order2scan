@@ -298,6 +298,15 @@ async function calculateSessionBill(ctx: MutationCtx | QueryCtx, sessionId: Id<"
     .query("payments")
     .withIndex("by_session", (q) => q.eq("tableSessionId", sessionId))
     .collect();
+  const ordersWithItems = await Promise.all(
+    orders.map(async (order) => ({
+      ...order,
+      items: await ctx.db
+        .query("orderItems")
+        .withIndex("by_order", (q) => q.eq("orderId", order._id))
+        .collect(),
+    })),
+  );
   const payableOrders = orders.filter((order) => order.status !== "cancelled");
   const total = payableOrders.reduce((sum, order) => sum + order.total.amount, 0);
   const paid = payments
@@ -305,7 +314,7 @@ async function calculateSessionBill(ctx: MutationCtx | QueryCtx, sessionId: Id<"
     .reduce((sum, payment) => sum + payment.amount.amount, 0);
 
   return {
-    orders,
+    orders: ordersWithItems,
     payments,
     total: { amount: total, currency: "PHP" as const },
     paid: { amount: paid, currency: "PHP" as const },

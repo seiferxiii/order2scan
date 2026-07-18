@@ -54,15 +54,15 @@ Acceptance criteria:
 Acceptance criteria:
 
 - [ ] A staff user can only access records for their merchant.
-- [ ] Customer-facing table sessions cannot expose internal database IDs.
+- [x] Customer-facing table sessions cannot expose internal database IDs.
 - [ ] Common dashboard queries are backed by appropriate indexes.
 
 ---
 
 ## 2. Staff Authentication and RBAC
 
-- [ ] Implement staff sign in with Convex Auth.
-- [ ] Implement staff sign out.
+- [x] Implement staff sign in with Convex Auth.
+- [x] Implement staff sign out.
 - [x] Create role definitions for Owner, Manager, Cashier, Kitchen, and Platform Administrator.
 - [x] Define permissions for dashboard, store management, staff management, table management, menu management, kitchen, cashier, reports, subscriptions, and platform admin.
 - [x] Add route protection for private dashboard screens.
@@ -80,18 +80,18 @@ Acceptance criteria:
 
 ## 3. Merchant Onboarding
 
-- [ ] Build merchant signup flow.
+- [x] Build merchant signup flow.
 - [x] Capture merchant name, owner profile, contact details, and initial subscription status.
 - [x] Create first store during onboarding.
 - [x] Allow owner to set store slug.
 - [x] Validate store slug uniqueness.
 - [x] Create default settings for currency, timezone, order numbering, and receipt formatting.
-- [ ] Redirect completed onboarding users to the merchant dashboard.
+- [x] Redirect completed onboarding users to the merchant dashboard.
 
 Acceptance criteria:
 
-- [ ] A new owner can create a merchant and first store without manual database work.
-- [ ] Duplicate slugs are rejected with a clear error.
+- [x] A new owner can create a merchant and first store without manual database work.
+- [x] Duplicate slugs are rejected with a clear error.
 - [x] Onboarding creates all required default records.
 
 ---
@@ -186,7 +186,7 @@ Acceptance criteria:
 - [x] Resume active session on repeated scans.
 - [x] Store session ID in a signed or otherwise secure client session mechanism.
 - [x] Track `startedAt`, `lastActivityAt`, `expiresAt`, and `status`.
-- [ ] Automatically expire inactive sessions.
+- [x] Automatically expire inactive sessions.
 - [ ] Close sessions after payment or table clear.
 - [x] Add invalid QR, disabled table, archived store, and expired session states.
 
@@ -274,7 +274,7 @@ Acceptance criteria:
 - [x] Support GCash payment record.
 - [x] Support Maya payment record.
 - [x] Support Card payment record.
-- [ ] Print receipt or generate printable receipt view.
+- [x] Print receipt or generate printable receipt view.
 - [x] Close table.
 - [x] Mark session as closed after table close.
 - [x] Exclude split bill from MVP.
@@ -398,11 +398,11 @@ Acceptance criteria:
 - [ ] Enforce HTTPS in production.
 - [ ] Verify tenant isolation on every backend query and mutation.
 - [ ] Enforce RBAC server-side.
-- [ ] Use random table tokens.
-- [ ] Avoid exposing database IDs in public URLs.
+- [x] Use random table tokens.
+- [x] Avoid exposing database IDs in public URLs.
 - [ ] Validate all mutation inputs server-side.
 - [ ] Add rate limiting for public order/session actions.
-- [ ] Sign or secure anonymous session identifiers.
+- [x] Sign or secure anonymous session identifiers.
 - [ ] Add audit logs for sensitive actions.
 - [ ] Prepare webhook security pattern even if online payments are future scope.
 - [ ] Review OWASP basics for forms, auth, session handling, and output rendering.
