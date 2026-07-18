@@ -124,3 +124,19 @@ export function canAccessStore(staffMember: Doc<"staff">, storeId: Id<"stores">)
 
   return staffMember.storeIds.some((assignedStoreId) => assignedStoreId === storeId);
 }
+
+export function canAssignStores(staffMember: Doc<"staff">, storeIds: Id<"stores">[]) {
+  return storeIds.every((storeId) => canAccessStore(staffMember, storeId));
+}
+
+export function canManageStaffRole(actor: Doc<"staff">, targetRole: Doc<"staff">["role"]) {
+  if (actor.role === "owner") {
+    return targetRole !== "platform_admin";
+  }
+
+  if (actor.role === "manager") {
+    return targetRole === "cashier" || targetRole === "kitchen";
+  }
+
+  return false;
+}

@@ -66,15 +66,15 @@ Acceptance criteria:
 - [x] Create role definitions for Owner, Manager, Cashier, Kitchen, and Platform Administrator.
 - [x] Define permissions for dashboard, store management, staff management, table management, menu management, kitchen, cashier, reports, subscriptions, and platform admin.
 - [x] Add route protection for private dashboard screens.
-- [ ] Add backend permission checks on all protected mutations and queries.
+- [x] Add backend permission checks on all protected mutations and queries.
 - [x] Add unauthorized and forbidden states in the frontend.
 
 Acceptance criteria:
 
 - [ ] Anonymous customers can access only public ordering pages.
-- [ ] Kitchen staff cannot access cashier-only actions.
-- [ ] Cashiers cannot edit merchant subscription settings.
-- [ ] Owners can manage all merchant-level resources.
+- [x] Kitchen staff cannot access cashier-only actions.
+- [x] Cashiers cannot edit merchant subscription settings.
+- [x] Owners can manage all merchant-level resources.
 
 ---
 
@@ -127,7 +127,7 @@ Acceptance criteria:
 Acceptance criteria:
 
 - [x] Owners can invite and disable staff.
-- [ ] Managers can manage allowed store staff if permitted.
+- [x] Managers can manage allowed store staff if permitted.
 - [x] Disabled staff cannot access private screens or backend operations.
 
 ---
@@ -397,7 +397,7 @@ Acceptance criteria:
 
 - [ ] Enforce HTTPS in production.
 - [ ] Verify tenant isolation on every backend query and mutation.
-- [ ] Enforce RBAC server-side.
+- [x] Enforce RBAC server-side.
 - [x] Use random table tokens.
 - [x] Avoid exposing database IDs in public URLs.
 - [ ] Validate all mutation inputs server-side.
@@ -410,7 +410,7 @@ Acceptance criteria:
 Acceptance criteria:
 
 - [ ] Public customer routes cannot access another merchant's private data.
-- [ ] Staff cannot escalate privileges through client-side changes.
+- [x] Staff cannot escalate privileges through client-side changes.
 - [ ] Rejected requests return safe errors without leaking internals.
 
 ---

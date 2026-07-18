@@ -1,10 +1,17 @@
 import { v } from "convex/values";
 
 import { mutation, query } from "../_generated/server";
-import { permissions, requireMerchantStaff, requireUserId } from "./access";
+import {
+  canAccessStore,
+  canAssignStores,
+  canManageStaffRole,
+  permissions,
+  requireMerchantStaff,
+  requireUserId,
+} from "./access";
 import { staffRole } from "./validators";
 
-import type { Id } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 
 export const list = query({
@@ -39,16 +46,17 @@ export const invite = mutation({
   },
   handler: async (ctx, args) => {
     const actorUserId = await requireUserId(ctx);
-    await requireMerchantStaff(ctx, {
+    const actor = await requireMerchantStaff(ctx, {
       merchantId: args.merchantId,
       permission: permissions.staffManage,
     });
 
-    if (args.role === "owner" || args.role === "platform_admin") {
-      throw new Error("This role cannot be invited through merchant staff management.");
+    if (!canManageStaffRole(actor, args.role)) {
+      throw new Error("You cannot invite staff with that role.");
     }
 
     await ensureStoresBelongToMerchant(ctx, args.merchantId, args.storeIds);
+    ensureActorCanAssignStores(actor, args.storeIds);
     await ensureStaffLimitAvailable(ctx, args.merchantId);
 
     const email = args.email.trim().toLowerCase();
@@ -132,17 +140,26 @@ async function updateStaffRecord(
     throw new Error("Staff member not found.");
   }
 
-  await requireMerchantStaff(ctx, {
+  const actor = await requireMerchantStaff(ctx, {
     merchantId: staffMember.merchantId,
     permission: permissions.staffManage,
   });
 
-  if (staffMember.role === "owner" && args.role && args.role !== "owner") {
-    throw new Error("Owner role cannot be changed here.");
+  const nextRole = args.role ?? staffMember.role;
+
+  if (!canManageStaffRole(actor, staffMember.role) || !canManageStaffRole(actor, nextRole)) {
+    throw new Error("You cannot manage staff with that role.");
   }
 
-  if (args.role === "platform_admin") {
-    throw new Error("Platform administrator role cannot be assigned here.");
+  if (
+    actor.role === "manager" &&
+    !staffMember.storeIds.some((storeId) => canAccessStore(actor, storeId))
+  ) {
+    throw new Error("You can only manage staff assigned to your stores.");
+  }
+
+  if (staffMember.role === "owner" && args.status === "disabled") {
+    throw new Error("Owner access cannot be disabled through staff management.");
   }
 
   if (args.status === "disabled" && staffMember.userId === actorUserId) {
@@ -151,6 +168,7 @@ async function updateStaffRecord(
 
   if (args.storeIds) {
     await ensureStoresBelongToMerchant(ctx, staffMember.merchantId, args.storeIds);
+    ensureActorCanAssignStores(actor, args.storeIds);
   }
 
   const now = Date.now();
@@ -177,6 +195,16 @@ async function updateStaffRecord(
     metadata: { staffId: staffMember._id },
     createdAt: now,
   });
+}
+
+function ensureActorCanAssignStores(actor: Doc<"staff">, storeIds: Id<"stores">[]) {
+  if (actor.role === "owner" || actor.role === "platform_admin") {
+    return;
+  }
+
+  if (!canAssignStores(actor, storeIds)) {
+    throw new Error("You can only assign staff to stores you can access.");
+  }
 }
 
 async function ensureStoresBelongToMerchant(

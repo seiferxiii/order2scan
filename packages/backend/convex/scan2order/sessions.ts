@@ -3,7 +3,7 @@ import { v } from "convex/values";
 import { mutation, query } from "../_generated/server";
 import { normalizeSlug } from "./utils";
 
-import type { Doc, Id } from "../_generated/dataModel";
+import type { Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 
 const defaultSessionTimeoutMinutes = 180;
@@ -167,21 +167,6 @@ export const getSession = query({
   },
 });
 
-export const close = mutation({
-  args: {
-    sessionToken: v.string(),
-  },
-  handler: async (ctx, args) => {
-    const session = await findActiveSessionByToken(ctx, args.sessionToken, Date.now());
-
-    if (!session) {
-      throw new Error("Active session not found.");
-    }
-
-    await closeSession(ctx, session, "closed");
-  },
-});
-
 async function resolvePublicTable(
   ctx: QueryCtx | MutationCtx,
   storeSlug: string,
@@ -252,31 +237,6 @@ export async function findActiveSessionByToken(
   }
 
   return session;
-}
-
-async function closeSession(
-  ctx: MutationCtx,
-  session: Doc<"tableSessions">,
-  status: "closed" | "expired",
-) {
-  const now = Date.now();
-  await ctx.db.patch(session._id, {
-    status,
-    closedAt: now,
-    lastActivityAt: now,
-  });
-
-  const activeSession = await ctx.db
-    .query("tableSessions")
-    .withIndex("by_table_status", (q) => q.eq("tableId", session.tableId).eq("status", "active"))
-    .first();
-
-  if (!activeSession) {
-    await ctx.db.patch(session.tableId, {
-      status: status === "expired" ? "available" : "pending_payment",
-      updatedAt: now,
-    });
-  }
 }
 
 async function expireInactiveTableSessions(ctx: MutationCtx, tableId: Id<"tables">, now: number) {

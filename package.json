@@ -7,10 +7,11 @@
   ],
   "scripts": {
     "build": "turbo run build",
-    "check": "turbo run lint typecheck build",
+    "check": "yarn rbac:audit && turbo run lint typecheck build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
+    "rbac:audit": "node scripts/rbac-audit.mjs",
     "typecheck": "turbo run typecheck",
     "prepare": "husky"
   },
