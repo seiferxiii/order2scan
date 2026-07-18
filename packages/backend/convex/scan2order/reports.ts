@@ -136,13 +136,11 @@ export const latestResult = query({
       permission: permissions.reportsRead,
     });
 
-    const page = await ctx.db
+    return await ctx.db
       .query("reportResults")
       .withIndex("by_merchant_generated_at", (q) => q.eq("merchantId", args.merchantId))
       .order("desc")
-      .paginate({ cursor: null, numItems: 1 });
-
-    return page.page[0] ?? null;
+      .first();
   },
 });
 
@@ -345,28 +343,22 @@ async function addOrderItemsToAggregates(
   aggregates: ReportAggregates,
   orderId: Id<"orders">,
 ) {
-  let cursor: string | null = null;
+  const items = await ctx.db
+    .query("orderItems")
+    .withIndex("by_order", (q) => q.eq("orderId", orderId))
+    .collect();
 
-  do {
-    const page = await ctx.db
-      .query("orderItems")
-      .withIndex("by_order", (q) => q.eq("orderId", orderId))
-      .paginate({ cursor, numItems: batchSize });
-
-    for (const item of page.page) {
-      const key = item.snapshot.menuItemId ?? item.snapshot.name;
-      const existing = aggregates.topItems[key] ?? {
-        name: item.snapshot.name,
-        quantity: 0,
-        grossSales: 0,
-      };
-      existing.quantity += item.snapshot.quantity;
-      existing.grossSales += item.snapshot.lineTotal;
-      aggregates.topItems[key] = existing;
-    }
-
-    cursor = page.isDone ? null : page.continueCursor;
-  } while (cursor !== null);
+  for (const item of items) {
+    const key = item.snapshot.menuItemId ?? item.snapshot.name;
+    const existing = aggregates.topItems[key] ?? {
+      name: item.snapshot.name,
+      quantity: 0,
+      grossSales: 0,
+    };
+    existing.quantity += item.snapshot.quantity;
+    existing.grossSales += item.snapshot.lineTotal;
+    aggregates.topItems[key] = existing;
+  }
 }
 
 async function getAuthorizedResult(ctx: QueryCtx, reportJobId: Id<"reportJobs">) {
@@ -417,21 +409,14 @@ async function getAccessibleStoreIds(
     return staffMember.storeIds;
   }
 
-  const storeIds: Id<"stores">[] = [];
-  let cursor: string | null = null;
+  const stores = await ctx.db
+    .query("stores")
+    .withIndex("by_merchant_status", (q) =>
+      q.eq("merchantId", args.merchantId).eq("status", "active"),
+    )
+    .collect();
 
-  do {
-    const page = await ctx.db
-      .query("stores")
-      .withIndex("by_merchant_status", (q) =>
-        q.eq("merchantId", args.merchantId).eq("status", "active"),
-      )
-      .paginate({ cursor, numItems: batchSize });
-    storeIds.push(...page.page.map((store) => store._id));
-    cursor = page.isDone ? null : page.continueCursor;
-  } while (cursor !== null);
-
-  return storeIds;
+  return stores.map((store) => store._id);
 }
 
 function createEmptyAggregates(): ReportAggregates {
