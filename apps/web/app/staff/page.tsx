@@ -1,7 +1,7 @@
 "use client";
 
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { ShieldCheckIcon, UserMinusIcon, UserPlusIcon, UsersIcon } from "lucide-react";
+import { CopyIcon, ShieldCheckIcon, UserMinusIcon, UserPlusIcon, UsersIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -138,6 +138,7 @@ function StaffWorkspace({
   const [role, setRole] = useState<StaffRole>("cashier");
   const [storeIds, setStoreIds] = useState<Id<"stores">[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [latestInviteLink, setLatestInviteLink] = useState<string | null>(null);
 
   useEffect(() => {
     if (storeIds.length === 0 && defaultStoreIds[0]) {
@@ -153,18 +154,21 @@ function StaffWorkspace({
 
     setBusyId("invite");
     try {
-      await inviteStaff({
+      const invite = await inviteStaff({
         merchantId: access.merchantId,
         email,
         name: optionalValue(name),
         role,
         storeIds,
       });
+      const inviteLink = `${window.location.origin}/accept-invite?token=${invite.inviteToken}`;
       setEmail("");
       setName("");
       setRole("cashier");
       setStoreIds(defaultStoreIds[0] ? [defaultStoreIds[0]] : []);
-      toast.success("Staff invitation created.");
+      setLatestInviteLink(inviteLink);
+      await copyText(inviteLink);
+      toast.success("Staff invitation link copied.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to invite staff.");
     } finally {
@@ -250,7 +254,9 @@ function StaffWorkspace({
                   updateStatus(member, event.target.value as "invited" | "active" | "disabled")
                 }
                 className="h-9 rounded-md border bg-background px-3 text-sm"
-                disabled={member.role === "owner" || busyId === member._id}
+                disabled={
+                  member.role === "owner" || member.status === "invited" || busyId === member._id
+                }
               >
                 <option value="invited">Invited</option>
                 <option value="active">Active</option>
@@ -339,6 +345,24 @@ function StaffWorkspace({
             <UserPlusIcon className="size-4" />
             Invite staff
           </Button>
+          {latestInviteLink && (
+            <div className="rounded-md border bg-muted/35 p-3">
+              <p className="text-sm font-medium">Invite link</p>
+              <p className="mt-1 text-xs break-all text-muted-foreground">{latestInviteLink}</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-3"
+                onClick={() =>
+                  void copyText(latestInviteLink).then(() => toast.success("Invite link copied."))
+                }
+              >
+                <CopyIcon className="size-4" />
+                Copy link
+              </Button>
+            </div>
+          )}
         </div>
       </aside>
     </section>
@@ -382,4 +406,12 @@ function storeNames(stores: Store[], storeIds: Id<"stores">[]) {
     .map((storeId) => stores.find((store) => store._id === storeId)?.name)
     .filter((name): name is string => Boolean(name));
   return names.length ? names.join(", ") : "All merchant stores";
+}
+
+async function copyText(value: string) {
+  if (!navigator.clipboard) {
+    return;
+  }
+
+  await navigator.clipboard.writeText(value);
 }

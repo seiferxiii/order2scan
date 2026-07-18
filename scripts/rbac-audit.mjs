@@ -12,6 +12,7 @@ const explicitlyPublic = new Set([
   "sessions.getSession",
   "sessions.resolveQr",
   "sessions.startOrResume",
+  "staff.resolveInvite",
 ]);
 
 const authHelpers = [

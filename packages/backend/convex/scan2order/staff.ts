@@ -9,10 +9,13 @@ import {
   requireMerchantStaff,
   requireUserId,
 } from "./access";
+import { hashSessionToken } from "./sessions";
 import { staffRole } from "./validators";
 
 import type { Doc, Id } from "../_generated/dataModel";
-import type { MutationCtx } from "../_generated/server";
+import type { MutationCtx, QueryCtx } from "../_generated/server";
+
+const inviteTokenTtlMs = 7 * 24 * 60 * 60 * 1000;
 
 export const list = query({
   args: {
@@ -72,6 +75,7 @@ export const invite = mutation({
     }
 
     const now = Date.now();
+    const inviteToken = generateInviteToken();
     const staffId = await ctx.db.insert("staff", {
       merchantId: args.merchantId,
       email,
@@ -81,6 +85,8 @@ export const invite = mutation({
       status: "invited",
       invitedByUserId: actorUserId,
       invitedAt: now,
+      inviteTokenHash: await hashSessionToken(inviteToken),
+      inviteExpiresAt: now + inviteTokenTtlMs,
       createdAt: now,
       updatedAt: now,
     });
@@ -94,7 +100,97 @@ export const invite = mutation({
       createdAt: now,
     });
 
-    return staffId;
+    return { staffId, inviteToken };
+  },
+});
+
+export const resolveInvite = query({
+  args: {
+    inviteToken: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const staffMember = await findInvitedStaffByToken(ctx, args.inviteToken, Date.now());
+
+    if (!staffMember) {
+      return null;
+    }
+
+    const [merchant, stores] = await Promise.all([
+      ctx.db.get(staffMember.merchantId),
+      Promise.all(staffMember.storeIds.map((storeId) => ctx.db.get(storeId))),
+    ]);
+
+    if (!merchant || merchant.status !== "active") {
+      return null;
+    }
+
+    return {
+      email: staffMember.email,
+      name: staffMember.name,
+      role: staffMember.role,
+      merchant: {
+        name: merchant.name,
+        slug: merchant.slug,
+      },
+      stores: stores
+        .filter((store): store is NonNullable<typeof store> => Boolean(store))
+        .map((store) => ({
+          name: store.name,
+          slug: store.slug,
+        })),
+      expiresAt: staffMember.inviteExpiresAt,
+    };
+  },
+});
+
+export const acceptInvite = mutation({
+  args: {
+    inviteToken: v.string(),
+    name: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const now = Date.now();
+    const staffMember = await findInvitedStaffByToken(ctx, args.inviteToken, now);
+
+    if (!staffMember) {
+      throw new Error("Staff invitation is invalid or expired.");
+    }
+
+    const existingUserStaff = await ctx.db
+      .query("staff")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .filter((q) => q.eq(q.field("merchantId"), staffMember.merchantId))
+      .filter((q) => q.neq(q.field("status"), "disabled"))
+      .first();
+
+    if (existingUserStaff && existingUserStaff._id !== staffMember._id) {
+      throw new Error("This account already has access to this merchant.");
+    }
+
+    await ctx.db.patch(staffMember._id, {
+      userId,
+      name: args.name?.trim() || staffMember.name,
+      status: "active",
+      acceptedAt: now,
+      inviteTokenHash: undefined,
+      inviteExpiresAt: undefined,
+      updatedAt: now,
+    });
+
+    await ctx.db.insert("activityLogs", {
+      merchantId: staffMember.merchantId,
+      actorUserId: userId,
+      activityType: "staff_invite_accepted",
+      summary: `Staff invitation accepted for ${staffMember.email}.`,
+      metadata: { staffId: staffMember._id, role: staffMember.role },
+      createdAt: now,
+    });
+
+    return {
+      merchantId: staffMember.merchantId,
+      role: staffMember.role,
+    };
   },
 });
 
@@ -166,6 +262,10 @@ async function updateStaffRecord(
     throw new Error("You cannot disable your own staff access.");
   }
 
+  if (args.status === "active" && !staffMember.userId) {
+    throw new Error("Invited staff must accept their invite before becoming active.");
+  }
+
   if (args.storeIds) {
     await ensureStoresBelongToMerchant(ctx, staffMember.merchantId, args.storeIds);
     ensureActorCanAssignStores(actor, args.storeIds);
@@ -195,6 +295,33 @@ async function updateStaffRecord(
     metadata: { staffId: staffMember._id },
     createdAt: now,
   });
+}
+
+async function findInvitedStaffByToken(
+  ctx: MutationCtx | QueryCtx,
+  inviteToken: string,
+  now: number,
+) {
+  const inviteTokenHash = await hashSessionToken(inviteToken);
+  const staffMember = await ctx.db
+    .query("staff")
+    .filter((q) => q.eq(q.field("inviteTokenHash"), inviteTokenHash))
+    .first();
+
+  if (
+    !staffMember ||
+    staffMember.status !== "invited" ||
+    staffMember.inviteExpiresAt === undefined ||
+    staffMember.inviteExpiresAt <= now
+  ) {
+    return null;
+  }
+
+  return staffMember;
+}
+
+function generateInviteToken() {
+  return `${crypto.randomUUID().replaceAll("-", "")}${crypto.randomUUID().replaceAll("-", "")}`;
 }
 
 function ensureActorCanAssignStores(actor: Doc<"staff">, storeIds: Id<"stores">[]) {

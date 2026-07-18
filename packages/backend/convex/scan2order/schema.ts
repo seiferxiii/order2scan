@@ -68,6 +68,8 @@ export const staff = defineTable({
   status: staffStatus,
   invitedByUserId: v.optional(v.id("users")),
   invitedAt: v.optional(v.number()),
+  inviteTokenHash: v.optional(v.string()),
+  inviteExpiresAt: v.optional(v.number()),
   acceptedAt: v.optional(v.number()),
   disabledAt: v.optional(v.number()),
   createdAt: v.number(),
