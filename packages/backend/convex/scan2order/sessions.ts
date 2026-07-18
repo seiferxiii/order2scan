@@ -237,7 +237,7 @@ async function getSessionTimeoutMinutes(
   return merchantSettings?.sessionTimeoutMinutes ?? defaultSessionTimeoutMinutes;
 }
 
-async function findActiveSessionByToken(
+export async function findActiveSessionByToken(
   ctx: QueryCtx | MutationCtx,
   sessionToken: string,
   now: number,
@@ -280,7 +280,7 @@ async function closeSession(
   }
 }
 
-async function hashSessionToken(sessionToken: string) {
+export async function hashSessionToken(sessionToken: string) {
   const bytes = new TextEncoder().encode(sessionToken);
   const hashBuffer = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(hashBuffer))

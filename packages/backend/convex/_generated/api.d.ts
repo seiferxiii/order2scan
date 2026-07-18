@@ -11,7 +11,10 @@
 import type * as auth from "../auth.js";
 import type * as http from "../http.js";
 import type * as scan2order_access from "../scan2order/access.js";
+import type * as scan2order_cashier from "../scan2order/cashier.js";
+import type * as scan2order_menu from "../scan2order/menu.js";
 import type * as scan2order_onboarding from "../scan2order/onboarding.js";
+import type * as scan2order_orders from "../scan2order/orders.js";
 import type * as scan2order_plans from "../scan2order/plans.js";
 import type * as scan2order_sessions from "../scan2order/sessions.js";
 import type * as scan2order_staff from "../scan2order/staff.js";
@@ -32,7 +35,10 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   http: typeof http;
   "scan2order/access": typeof scan2order_access;
+  "scan2order/cashier": typeof scan2order_cashier;
+  "scan2order/menu": typeof scan2order_menu;
   "scan2order/onboarding": typeof scan2order_onboarding;
+  "scan2order/orders": typeof scan2order_orders;
   "scan2order/plans": typeof scan2order_plans;
   "scan2order/sessions": typeof scan2order_sessions;
   "scan2order/staff": typeof scan2order_staff;

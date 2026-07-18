@@ -158,23 +158,23 @@ Acceptance criteria:
 
 ## 7. Menu Builder
 
-- [ ] Build category management.
-- [ ] Support category ordering.
-- [ ] Build menu item management.
-- [ ] Capture name, description, price, image, SKU, preparation time, and availability.
-- [ ] Support item statuses: Available, Sold Out, Hidden.
-- [ ] Build variant management for item sizes or options.
-- [ ] Build modifier group management.
-- [ ] Build modifier option management.
-- [ ] Support modifier rules such as required, optional, min selections, and max selections.
-- [ ] Validate prices and option selection rules server-side.
+- [x] Build category management.
+- [x] Support category ordering.
+- [x] Build menu item management.
+- [x] Capture name, description, price, image, SKU, preparation time, and availability.
+- [x] Support item statuses: Available, Sold Out, Hidden.
+- [x] Build variant management for item sizes or options.
+- [x] Build modifier group management.
+- [x] Build modifier option management.
+- [x] Support modifier rules such as required, optional, min selections, and max selections.
+- [x] Validate prices and option selection rules server-side.
 - [ ] Add image upload or image URL handling based on chosen storage approach.
 
 Acceptance criteria:
 
-- [ ] Customers only see available, non-hidden menu items.
-- [ ] Sold out items remain visible only if product rules allow it and cannot be ordered.
-- [ ] Cart price calculation includes base item, variants, modifiers, and quantity.
+- [x] Customers only see available, non-hidden menu items.
+- [x] Sold out items remain visible only if product rules allow it and cannot be ordered.
+- [x] Cart price calculation includes base item, variants, modifiers, and quantity.
 
 ---
 
@@ -194,7 +194,7 @@ Acceptance criteria:
 
 - [ ] Customers do not need accounts, email, or mobile numbers.
 - [ ] A valid QR scan opens the correct store and table menu.
-- [ ] Expired or closed sessions cannot submit new orders.
+- [x] Expired or closed sessions cannot submit new orders.
 
 ---
 
@@ -207,9 +207,9 @@ Acceptance criteria:
 - [ ] Update item quantity.
 - [ ] Select variants and modifiers.
 - [ ] Add special instructions.
-- [ ] Validate cart before checkout.
-- [ ] Submit order with Pay at Cashier as MVP payment method.
-- [ ] Generate customer-visible order number.
+- [x] Validate cart before checkout.
+- [x] Submit order with Pay at Cashier as MVP payment method.
+- [x] Generate customer-visible order number.
 - [ ] Show order confirmation.
 - [ ] Show realtime order status.
 - [ ] Preserve cart during page refresh where appropriate.
@@ -217,27 +217,27 @@ Acceptance criteria:
 Acceptance criteria:
 
 - [ ] Customer can submit an order from a phone without login.
-- [ ] Submitted orders appear in kitchen display instantly.
-- [ ] Customer status updates when staff changes order state.
+- [x] Submitted orders appear in kitchen display instantly.
+- [x] Customer status updates when staff changes order state.
 
 ---
 
 ## 10. Order Lifecycle
 
-- [ ] Implement order states: Draft, Submitted, Accepted, Preparing, Ready, Served, Paid, Closed.
-- [ ] Implement cancellation while preserving order history.
-- [ ] Add valid state transition rules.
-- [ ] Add audit/activity logs for order changes.
-- [ ] Separate order records from payment records.
-- [ ] Support multiple payments per order at the data model level.
-- [ ] Calculate order totals server-side.
-- [ ] Prevent customer-side price tampering.
+- [x] Implement order states: Draft, Submitted, Accepted, Preparing, Ready, Served, Paid, Closed.
+- [x] Implement cancellation while preserving order history.
+- [x] Add valid state transition rules.
+- [x] Add audit/activity logs for order changes.
+- [x] Separate order records from payment records.
+- [x] Support multiple payments per order at the data model level.
+- [x] Calculate order totals server-side.
+- [x] Prevent customer-side price tampering.
 
 Acceptance criteria:
 
-- [ ] Invalid order state transitions are rejected.
-- [ ] Cancelled orders remain visible in history.
-- [ ] Order totals are calculated by trusted backend logic.
+- [x] Invalid order state transitions are rejected.
+- [x] Cancelled orders remain visible in history.
+- [x] Order totals are calculated by trusted backend logic.
 
 ---
 
@@ -246,18 +246,18 @@ Acceptance criteria:
 - [ ] Build kitchen display route.
 - [ ] Create realtime Kanban columns: Pending, Accepted, Preparing, Ready, Completed.
 - [ ] Show ticket order number, table, items, notes, and elapsed time.
-- [ ] Add Accept action.
-- [ ] Add Preparing action.
-- [ ] Add Ready action.
-- [ ] Add Complete action.
+- [x] Add Accept action.
+- [x] Add Preparing action.
+- [x] Add Ready action.
+- [x] Add Complete action.
 - [ ] Play sound notification on new order.
 - [ ] Add visual unread/new order state.
-- [ ] Filter kitchen display by store.
+- [x] Filter kitchen display by store.
 
 Acceptance criteria:
 
-- [ ] New orders appear without polling or page refresh.
-- [ ] Kitchen actions update customer and cashier views in realtime.
+- [x] New orders appear without polling or page refresh.
+- [x] Kitchen actions update customer and cashier views in realtime.
 - [ ] Elapsed time continues to update while ticket is active.
 
 ---
@@ -265,25 +265,25 @@ Acceptance criteria:
 ## 12. Cashier Dashboard
 
 - [ ] Build cashier floor/table view.
-- [ ] Show table status, running bill, and order count.
-- [ ] View table bill.
-- [ ] Add manual items.
-- [ ] Apply discount.
-- [ ] Receive payment.
-- [ ] Support Cash payment.
-- [ ] Support GCash payment record.
-- [ ] Support Maya payment record.
-- [ ] Support Card payment record.
+- [x] Show table status, running bill, and order count.
+- [x] View table bill.
+- [x] Add manual items.
+- [x] Apply discount.
+- [x] Receive payment.
+- [x] Support Cash payment.
+- [x] Support GCash payment record.
+- [x] Support Maya payment record.
+- [x] Support Card payment record.
 - [ ] Print receipt or generate printable receipt view.
-- [ ] Close table.
-- [ ] Mark session as closed after table close.
-- [ ] Exclude split bill from MVP.
+- [x] Close table.
+- [x] Mark session as closed after table close.
+- [x] Exclude split bill from MVP.
 
 Acceptance criteria:
 
-- [ ] Cashier can settle a table and close the session.
-- [ ] Closed tables return to Available status.
-- [ ] Payments are recorded separately from orders.
+- [x] Cashier can settle a table and close the session.
+- [x] Closed tables return to Available status.
+- [x] Payments are recorded separately from orders.
 
 ---
 
@@ -318,18 +318,18 @@ Acceptance criteria:
 - [x] Track plan limits for stores, tables, staff, and add-ons.
 - [ ] Add manual subscription management for MVP.
 - [ ] Show subscription status on merchant dashboard.
-- [ ] Enforce usage limits on store creation.
-- [ ] Enforce usage limits on table creation.
-- [ ] Enforce usage limits on staff invites.
+- [x] Enforce usage limits on store creation.
+- [x] Enforce usage limits on table creation.
+- [x] Enforce usage limits on staff invites.
 - [ ] Add platform admin controls for plan changes.
 - [ ] Add warnings before limits are reached.
 
 Acceptance criteria:
 
-- [ ] Free trial supports 1 store, 5 tables, and unlimited orders.
-- [ ] Starter supports 1 store, 10 tables, unlimited menu, kitchen display, and cashier dashboard.
-- [ ] Growth supports 3 stores, 50 tables, reports, and multi-staff.
-- [ ] Enterprise can support custom unlimited settings.
+- [x] Free trial supports 1 store, 5 tables, and unlimited orders.
+- [x] Starter supports 1 store, 10 tables, unlimited menu, kitchen display, and cashier dashboard.
+- [x] Growth supports 3 stores, 50 tables, reports, and multi-staff.
+- [x] Enterprise can support custom unlimited settings.
 
 ---
 
