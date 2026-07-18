@@ -12,6 +12,7 @@
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
     "rbac:audit": "node scripts/rbac-audit.mjs",
+    "sites:prepare": "node scripts/prepare-sites-dist.mjs",
     "typecheck": "turbo run typecheck",
     "prepare": "husky"
   },
