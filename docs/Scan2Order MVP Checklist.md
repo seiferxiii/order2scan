@@ -11,14 +11,14 @@ Target: MVP for Philippine restaurant QR ordering
 - [ ] Confirm app environments for local, staging, and production.
 - [ ] Configure required environment variables for Next.js and Convex.
 - [x] Verify Convex Auth is wired for staff-only authentication.
-- [ ] Define deployment targets for web frontend and Convex backend.
-- [ ] Add baseline scripts for development, linting, type checking, and build verification.
+- [x] Define deployment targets for web frontend and Convex backend.
+- [x] Add baseline scripts for development, linting, type checking, and build verification.
 - [ ] Confirm mobile-first responsive behavior is part of every feature acceptance check.
 - [ ] Add seed/demo data for one merchant, one store, sample tables, categories, menu items, and orders.
 
 Acceptance criteria:
 
-- [ ] A developer can run the app locally from a clean checkout.
+- [x] A developer can run the app locally from a clean checkout.
 - [x] Frontend and backend type checks pass.
 - [ ] Demo merchant data can be reset safely.
 
@@ -140,7 +140,7 @@ Acceptance criteria:
 - [x] Disable table.
 - [x] Archive table.
 - [x] Generate cryptographically random table token.
-- [x] Generate customer QR URL in the format `/s/{storeSlug}/t/{tableToken}`.
+- [x] Generate customer QR URL in the static export-safe format `/order?storeSlug={storeSlug}&tableToken={tableToken}`.
 - [ ] Render QR code preview.
 - [ ] Add download QR as PNG.
 - [ ] Add download QR as PDF.
@@ -180,7 +180,7 @@ Acceptance criteria:
 
 ## 8. Anonymous Customer Sessions
 
-- [ ] Build public route for `/s/{storeSlug}/t/{tableToken}`.
+- [x] Build public route for `/order?storeSlug={storeSlug}&tableToken={tableToken}`.
 - [x] Resolve merchant, store, and table from slug and token.
 - [x] Create table session on first valid QR scan.
 - [x] Resume active session on repeated scans.
@@ -192,31 +192,31 @@ Acceptance criteria:
 
 Acceptance criteria:
 
-- [ ] Customers do not need accounts, email, or mobile numbers.
-- [ ] A valid QR scan opens the correct store and table menu.
+- [x] Customers do not need accounts, email, or mobile numbers.
+- [x] A valid QR scan opens the correct store and table menu.
 - [x] Expired or closed sessions cannot submit new orders.
 
 ---
 
 ## 9. Customer Ordering
 
-- [ ] Build mobile-first menu browsing experience.
-- [ ] Show categories, items, images, prices, and availability.
-- [ ] Build item detail view.
-- [ ] Add item to cart.
-- [ ] Update item quantity.
-- [ ] Select variants and modifiers.
-- [ ] Add special instructions.
+- [x] Build mobile-first menu browsing experience.
+- [x] Show categories, items, images, prices, and availability.
+- [x] Build item detail view.
+- [x] Add item to cart.
+- [x] Update item quantity.
+- [x] Select variants and modifiers.
+- [x] Add special instructions.
 - [x] Validate cart before checkout.
 - [x] Submit order with Pay at Cashier as MVP payment method.
 - [x] Generate customer-visible order number.
-- [ ] Show order confirmation.
-- [ ] Show realtime order status.
-- [ ] Preserve cart during page refresh where appropriate.
+- [x] Show order confirmation.
+- [x] Show realtime order status.
+- [x] Preserve cart during page refresh where appropriate.
 
 Acceptance criteria:
 
-- [ ] Customer can submit an order from a phone without login.
+- [x] Customer can submit an order from a phone without login.
 - [x] Submitted orders appear in kitchen display instantly.
 - [x] Customer status updates when staff changes order state.
 
@@ -388,7 +388,7 @@ Acceptance criteria:
 
 Acceptance criteria:
 
-- [ ] Kitchen, cashier, merchant dashboard, and customer status screens update through Convex realtime data.
+- [x] Kitchen, cashier, merchant dashboard, and customer status screens update through Convex realtime data.
 - [ ] Staff can distinguish new orders from already-seen orders.
 
 ---

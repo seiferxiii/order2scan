@@ -11,9 +11,17 @@
       "cache": false,
       "persistent": true
     },
+    "lint": {
+      "inputs": ["$TURBO_DEFAULT$", ".oxlintrc.json"]
+    },
     "lint:fix": {
       "cache": false,
       "inputs": [".oxlintrc.json"]
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": []
     }
   }
 }

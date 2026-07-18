@@ -6,8 +6,10 @@
   "scripts": {
     "build": "next build",
     "dev": "portless web next dev",
+    "lint": "oxlint .",
     "lint:fix": "oxlint --fix . && oxfmt --write . && next typegen && tsc --noEmit",
-    "start": "next start"
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@auth/core": "0.37.0",

@@ -382,7 +382,7 @@ Statuses
 
 QR Format
 
-https://scan2order.net/s/{storeSlug}/t/{tableToken}
+https://scan2order.net/order?storeSlug={storeSlug}&tableToken={tableToken}
 
 Table token must be cryptographically random.
 

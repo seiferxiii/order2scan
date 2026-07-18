@@ -6,7 +6,9 @@
   "scripts": {
     "dashboard": "convex dashboard",
     "dev": "convex dev",
-    "lint:fix": "oxlint --fix convex && oxfmt --write convex && cd convex && tsc --noEmit"
+    "lint": "oxlint convex",
+    "lint:fix": "oxlint --fix convex && oxfmt --write convex && cd convex && tsc --noEmit",
+    "typecheck": "cd convex && tsc --noEmit"
   },
   "dependencies": {
     "@auth/core": "0.37.0",

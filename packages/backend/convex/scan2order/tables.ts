@@ -313,5 +313,10 @@ async function generateUniqueTableToken(ctx: MutationCtx) {
 }
 
 function buildQrUrl(storeSlug: string, token: string) {
-  return `${customerBaseUrl}/s/${normalizeSlug(storeSlug)}/t/${token}`;
+  const params = new URLSearchParams({
+    storeSlug: normalizeSlug(storeSlug),
+    tableToken: token,
+  });
+
+  return `${customerBaseUrl}/order?${params.toString()}`;
 }
