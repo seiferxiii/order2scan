@@ -60,11 +60,11 @@ const data = {
       items: [
         {
           title: "Stores",
-          url: "#",
+          url: "/stores",
         },
         {
           title: "Tables",
-          url: "#",
+          url: "/tables",
         },
         {
           title: "Menu",
@@ -112,7 +112,7 @@ const data = {
     },
     {
       name: "Table QR",
-      url: "#",
+      url: "/tables",
       icon: <TablePropertiesIcon />,
     },
     {

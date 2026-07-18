@@ -98,9 +98,9 @@ Acceptance criteria:
 
 ## 4. Store Management
 
-- [ ] Build store list screen.
-- [ ] Build create store form.
-- [ ] Build edit store form.
+- [x] Build store list screen.
+- [x] Build create store form.
+- [x] Build edit store form.
 - [x] Support store archive.
 - [x] Capture store name, logo, address, contact number, and business hours.
 - [x] Add branch limit checks based on subscription tier.
@@ -134,17 +134,17 @@ Acceptance criteria:
 
 ## 6. Table Management and QR Codes
 
-- [ ] Build table list by store.
+- [x] Build table list by store.
 - [x] Create table.
 - [x] Rename table.
 - [x] Disable table.
 - [x] Archive table.
 - [x] Generate cryptographically random table token.
 - [x] Generate customer QR URL in the static export-safe format `/order?storeSlug={storeSlug}&tableToken={tableToken}`.
-- [ ] Render QR code preview.
-- [ ] Add download QR as PNG.
+- [x] Render QR code preview.
+- [x] Add download QR as PNG.
 - [ ] Add download QR as PDF.
-- [ ] Add bulk print view for selected tables.
+- [x] Add bulk print view for selected tables.
 - [x] Add table statuses: Available, Occupied, Pending Payment, Disabled.
 - [x] Add subscription table limit checks.
 
@@ -152,7 +152,7 @@ Acceptance criteria:
 
 - [x] QR URLs never expose database IDs.
 - [x] Disabled and archived tables cannot start new customer sessions.
-- [ ] A cashier can see live table status changes.
+- [x] A cashier can see live table status changes.
 
 ---
 
