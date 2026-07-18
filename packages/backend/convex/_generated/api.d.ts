@@ -19,6 +19,7 @@ import type * as scan2order_orders from "../scan2order/orders.js";
 import type * as scan2order_plans from "../scan2order/plans.js";
 import type * as scan2order_platform from "../scan2order/platform.js";
 import type * as scan2order_reports from "../scan2order/reports.js";
+import type * as scan2order_seed from "../scan2order/seed.js";
 import type * as scan2order_sessions from "../scan2order/sessions.js";
 import type * as scan2order_staff from "../scan2order/staff.js";
 import type * as scan2order_stores from "../scan2order/stores.js";
@@ -47,6 +48,7 @@ declare const fullApi: ApiFromModules<{
   "scan2order/plans": typeof scan2order_plans;
   "scan2order/platform": typeof scan2order_platform;
   "scan2order/reports": typeof scan2order_reports;
+  "scan2order/seed": typeof scan2order_seed;
   "scan2order/sessions": typeof scan2order_sessions;
   "scan2order/staff": typeof scan2order_staff;
   "scan2order/stores": typeof scan2order_stores;

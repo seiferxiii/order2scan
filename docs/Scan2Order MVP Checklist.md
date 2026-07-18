@@ -14,13 +14,13 @@ Target: MVP for Philippine restaurant QR ordering
 - [x] Define deployment targets for web frontend and Convex backend.
 - [x] Add baseline scripts for development, linting, type checking, and build verification.
 - [ ] Confirm mobile-first responsive behavior is part of every feature acceptance check.
-- [ ] Add seed/demo data for one merchant, one store, sample tables, categories, menu items, and orders.
+- [x] Add seed/demo data for one merchant, one store, sample tables, categories, menu items, and orders.
 
 Acceptance criteria:
 
 - [x] A developer can run the app locally from a clean checkout.
 - [x] Frontend and backend type checks pass.
-- [ ] Demo merchant data can be reset safely.
+- [x] Demo merchant data can be reset safely.
 
 ---
 
