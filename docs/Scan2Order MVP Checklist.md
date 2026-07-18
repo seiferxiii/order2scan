@@ -19,7 +19,7 @@ Target: MVP for Philippine restaurant QR ordering
 Acceptance criteria:
 
 - [ ] A developer can run the app locally from a clean checkout.
-- [ ] Frontend and backend type checks pass.
+- [x] Frontend and backend type checks pass.
 - [ ] Demo merchant data can be reset safely.
 
 ---
@@ -65,9 +65,9 @@ Acceptance criteria:
 - [ ] Implement staff sign out.
 - [x] Create role definitions for Owner, Manager, Cashier, Kitchen, and Platform Administrator.
 - [x] Define permissions for dashboard, store management, staff management, table management, menu management, kitchen, cashier, reports, subscriptions, and platform admin.
-- [ ] Add route protection for private dashboard screens.
+- [x] Add route protection for private dashboard screens.
 - [ ] Add backend permission checks on all protected mutations and queries.
-- [ ] Add unauthorized and forbidden states in the frontend.
+- [x] Add unauthorized and forbidden states in the frontend.
 
 Acceptance criteria:
 

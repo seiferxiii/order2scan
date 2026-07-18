@@ -1,6 +1,4 @@
-import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 import { ViewTransitions } from "next-view-transitions";
-import { JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 
 import { ConvexClientProvider } from "@/core/providers/convex-provider";
@@ -13,7 +11,10 @@ const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
   variable: "--font-geist-sans",
 });
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
+const geistMono = localFont({
+  src: "./fonts/GeistMonoVF.woff",
+  variable: "--font-jetbrains-mono",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://vercel.com"),
@@ -41,16 +42,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ConvexAuthNextjsServerProvider>
-      <ViewTransitions>
-        <html lang="en" className={`scroll-smooth ${geistSans.variable} ${jetbrainsMono.variable}`}>
-          <body>
-            <ConvexClientProvider>
-              <UiProviders>{children}</UiProviders>
-            </ConvexClientProvider>
-          </body>
-        </html>
-      </ViewTransitions>
-    </ConvexAuthNextjsServerProvider>
+    <ViewTransitions>
+      <html lang="en" className={`scroll-smooth ${geistSans.variable} ${geistMono.variable}`}>
+        <body>
+          <ConvexClientProvider>
+            <UiProviders>{children}</UiProviders>
+          </ConvexClientProvider>
+        </body>
+      </html>
+    </ViewTransitions>
   );
 }
