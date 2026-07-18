@@ -7,7 +7,7 @@ import { normalizeSlug } from "./utils";
 import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 
-const customerBaseUrl = "https://scan2order.net";
+const customerBaseUrl = "https://scan2order-mvp.seiferxiii.chatgpt.site";
 
 export const list = query({
   args: {
